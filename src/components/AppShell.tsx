@@ -58,6 +58,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Beranda", icon: "home" },
   { href: "/jadwal", label: "Jadwal", icon: "calendar" },
+  { href: "/matakuliah", label: "Mata Kuliah", icon: "book" },
   { href: "/tugas", label: "Tugas", icon: "tasks" },
   { href: "/catatan", label: "Catatan", icon: "notes" },
   { href: "/nilai", label: "Nilai & IPK", icon: "chart" },
@@ -378,19 +379,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium transition-colors ${
+                  className={`pressable flex items-center gap-3 rounded-full px-4 py-2.5 text-[15px] font-semibold ${
                     active
-                      ? "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300"
+                      ? "bg-blue-100 text-blue-800 shadow-sm dark:bg-blue-500/15 dark:text-blue-300"
                       : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                   }`}
                 >
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-1/2 left-0 h-5 w-1 -translate-y-1/2 rounded-full bg-blue-600"
-                    />
-                  )}
-                  <Icon name={item.icon} className="h-5 w-5 shrink-0" />
+                  <Icon
+                    name={item.icon}
+                    className={`h-5 w-5 shrink-0 transition-transform duration-200 ${
+                      active ? "scale-110" : ""
+                    }`}
+                  />
                   {item.label}
                 </Link>
               );
@@ -399,7 +399,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="border-t border-zinc-200 pt-4 dark:border-zinc-800">
             <Link
               href="/pengaturan"
-              className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="pressable flex items-center gap-3 rounded-full px-2 py-2 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
                 {initials}
@@ -418,7 +418,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="pressable mt-1 flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-[15px] font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
               <Icon name="logout" className="h-5 w-5 shrink-0" />
               {signingOut ? "Keluar…" : "Keluar"}
@@ -467,8 +467,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </main>
 
-        {/* Bottom navigation mobile — latar kertas, item aktif navy
-            dengan titik emas di bawahnya (gaya mockup Biru Malam). */}
+        {/* Bottom navigation mobile — gaya M3 navigation bar: indikator
+            pil di belakang ikon aktif, tanpa titik emas. */}
         <nav
           className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-zinc-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-zinc-800 dark:bg-zinc-950/95"
           aria-label="Navigasi bawah"
@@ -481,20 +481,25 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium transition-colors ${
+                  className={`pressable relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] font-semibold ${
                     active
                       ? "text-blue-700 dark:text-blue-300"
                       : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                   }`}
                 >
-                  <Icon name={item.icon} className="h-6 w-6" />
-                  {item.label}
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-1 h-1 w-1 rounded-full bg-gold-500"
+                  <span
+                    className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200 ${
+                      active ? "bg-blue-100 dark:bg-blue-500/20" : ""
+                    }`}
+                  >
+                    <Icon
+                      name={item.icon}
+                      className={`h-6 w-6 transition-transform duration-200 ${
+                        active ? "scale-110" : ""
+                      }`}
                     />
-                  )}
+                  </span>
+                  {item.label}
                 </Link>
               );
             })}
@@ -502,24 +507,26 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setMoreOpen(true)}
               aria-expanded={moreOpen}
-              className={`relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium transition-colors ${
+              className={`pressable relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] font-semibold ${
                 MORE_NAV.some((item) => isActive(pathname, item.href))
                   ? "text-blue-700 dark:text-blue-300"
                   : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
               }`}
             >
-              <span className="flex h-6 w-6 items-center justify-center gap-0.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                <span className="h-1.5 w-1.5 rounded-full bg-current" />
+              <span
+                className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200 ${
+                  MORE_NAV.some((item) => isActive(pathname, item.href))
+                    ? "bg-blue-100 dark:bg-blue-500/20"
+                    : ""
+                }`}
+              >
+                <span className="flex h-6 w-6 items-center justify-center gap-0.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                </span>
               </span>
               Lainnya
-              {MORE_NAV.some((item) => isActive(pathname, item.href)) && (
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-1 h-1 w-1 rounded-full bg-gold-500"
-                />
-              )}
             </button>
           </div>
         </nav>
@@ -539,9 +546,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   href={item.href}
                   onClick={() => setMoreOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-3 text-[15px] font-medium transition-colors ${
+                  className={`pressable flex items-center gap-3 rounded-full px-4 py-3 text-[15px] font-medium ${
                     active
-                      ? "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300"
+                      ? "bg-blue-100 text-blue-800 dark:bg-blue-500/15 dark:text-blue-300"
                       : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
                   }`}
                 >
@@ -554,7 +561,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="mt-2 flex items-center gap-3 rounded-lg px-3 py-3 text-left text-[15px] font-medium text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-500/10"
+              className="pressable mt-2 flex items-center gap-3 rounded-full px-4 py-3 text-left text-[15px] font-medium text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-500/10"
             >
               <Icon name="logout" className="h-5 w-5 shrink-0" />
               {signingOut ? "Keluar…" : "Keluar"}

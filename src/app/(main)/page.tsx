@@ -44,7 +44,7 @@ import {
   type Task,
 } from "@/lib/types";
 
-/** "Selasa, 17 November" — tanpa tahun, sesuai gaya mockup Biru Malam. */
+/** "Selasa, 17 November" — tanpa tahun. */
 const DATE_LINE_FMT = new Intl.DateTimeFormat("id-ID", {
   weekday: "long",
   day: "numeric",
@@ -308,7 +308,7 @@ export default function DashboardPage() {
       {/* Hero IPK — kartu navy dengan angka serif besar. */}
       <section
         aria-label="IPK semester ini"
-        className="animate-rise-in anim-delay-1 relative overflow-hidden rounded-[18px] bg-[linear-gradient(155deg,#1E2E52_0%,#121D33_100%)] p-[18px_22px_16px] text-[#F4F2EC] ring-1 ring-black/5 dark:ring-white/10"
+        className="animate-rise-in anim-delay-1 relative overflow-hidden rounded-[28px] bg-[linear-gradient(155deg,#00696d_0%,#004f52_100%)] p-[18px_22px_16px] text-white shadow-lg shadow-blue-600/25 ring-1 ring-black/5 dark:ring-white/10"
       >
         <svg
           aria-hidden="true"
@@ -317,28 +317,28 @@ export default function DashboardPage() {
           height="110"
           viewBox="0 0 110 110"
           fill="none"
-          stroke="#C9A227"
+          stroke="#8fb3ec"
           strokeWidth="1.4"
         >
           <circle cx="55" cy="55" r="44" />
           <circle cx="55" cy="55" r="34" />
           <path d="M55 30v50M30 55h50" opacity=".6" />
         </svg>
-        <p className="text-[11.5px] font-bold tracking-[2.4px] text-[#B9C0D4] uppercase">
+        <p className="text-[11.5px] font-bold tracking-[2.4px] text-[#bdeaea] uppercase">
           IPK Semester Ini
         </p>
         <p className="mt-2.5 flex items-baseline gap-2.5">
           <span className="font-serif text-[52px] leading-none font-semibold tracking-[-1px] tabular-nums">
             {ipSemester === null ? "—" : formatScore(ipSemester)}
           </span>
-          <span className="text-[15px] text-[#B9C0D4]">dari 4,00</span>
+          <span className="text-[15px] text-[#bdeaea]">dari 4,00</span>
         </p>
         <div className="mt-2.5 flex gap-4">
           <div>
             <b className="block font-serif text-[19px] leading-tight font-semibold tabular-nums">
               {activeSemester}
             </b>
-            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap text-[#B9C0D4] uppercase">
+            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap text-[#bdeaea] uppercase">
               Semester
             </span>
           </div>
@@ -346,7 +346,7 @@ export default function DashboardPage() {
             <b className="block font-serif text-[19px] leading-tight font-semibold tabular-nums">
               {semesterCourses.length}
             </b>
-            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap text-[#B9C0D4] uppercase">
+            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap text-[#bdeaea] uppercase">
               Matkul
             </span>
           </div>
@@ -354,7 +354,7 @@ export default function DashboardPage() {
             <b className="block font-serif text-[19px] leading-tight font-semibold tabular-nums">
               {semesterSks}
             </b>
-            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap text-[#B9C0D4] uppercase">
+            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap text-[#bdeaea] uppercase">
               SKS
             </span>
           </div>
@@ -362,12 +362,12 @@ export default function DashboardPage() {
             <b className="block font-serif text-[19px] leading-tight font-semibold tabular-nums">
               {activeTasks}
             </b>
-            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap text-[#B9C0D4] uppercase">
+            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap text-[#bdeaea] uppercase">
               Tugas aktif
             </span>
           </div>
         </div>
-        <div className="my-3.5 h-px bg-[#F4F2EC]/20" />
+        <div className="my-3.5 h-px bg-white/20" />
         <div className="flex items-baseline justify-between gap-2 text-[13.5px]">
           <span>Tugas minggu ini</span>
           <b className="text-[14.5px] text-gold-400">
@@ -377,7 +377,7 @@ export default function DashboardPage() {
           </b>
         </div>
         <div
-          className="mt-2.5 h-[7px] overflow-hidden rounded-full bg-[#F4F2EC]/20"
+          className="mt-2.5 h-[7px] overflow-hidden rounded-full bg-white/20"
           role="progressbar"
           aria-valuenow={weekPct}
           aria-valuemin={0}
@@ -392,7 +392,7 @@ export default function DashboardPage() {
         <div className="mt-3.5">
           <Link
             href="/nilai"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#B9C0D4] hover:text-white hover:underline"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#bdeaea] hover:text-white hover:underline"
           >
             Lihat rincian nilai & IPK
             <Icon name="chevronRight" className="h-4 w-4" />
@@ -404,7 +404,7 @@ export default function DashboardPage() {
       <Link
         href="/tugas"
         aria-label="Tugas minggu ini, lihat semua tugas"
-        className="animate-rise-in anim-delay-2 flex items-center gap-4 rounded-2xl border border-zinc-200 bg-white p-4 transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+        className="animate-rise-in anim-delay-2 pressable flex items-center gap-4 rounded-[24px] border border-zinc-200 bg-white p-4 shadow-sm hover:border-zinc-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
       >
         <span className="relative h-[58px] w-[58px] shrink-0">
           <svg
@@ -568,7 +568,7 @@ export default function DashboardPage() {
         {/* Deadline mendekat — chip tanggal kalender + toggle selesai */}
         <section
           aria-label="Deadline mendekat"
-          className="animate-rise-in anim-delay-4 min-w-0 rounded-2xl border border-zinc-200 bg-white p-5 md:col-span-5 dark:border-zinc-800 dark:bg-zinc-900"
+          className="animate-rise-in anim-delay-4 min-w-0 rounded-[24px] border border-zinc-200 bg-white p-5 shadow-sm md:col-span-5 dark:border-zinc-800 dark:bg-zinc-900"
         >
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="font-serif text-xl font-semibold text-zinc-900 dark:text-zinc-50">
@@ -654,7 +654,7 @@ export default function DashboardPage() {
         {/* Target minggu ini — angka besar + progres */}
         <section
           aria-label="Target belajar minggu ini"
-          className="animate-rise-in anim-delay-5 min-w-0 rounded-2xl border border-zinc-200 bg-white p-5 md:col-span-7 dark:border-zinc-800 dark:bg-zinc-900"
+          className="animate-rise-in anim-delay-5 min-w-0 rounded-[24px] border border-zinc-200 bg-white p-5 shadow-sm md:col-span-7 dark:border-zinc-800 dark:bg-zinc-900"
         >
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="font-serif text-xl font-semibold text-zinc-900 dark:text-zinc-50">
@@ -710,7 +710,7 @@ export default function DashboardPage() {
         {/* Progres tugas — donat + legenda */}
         <section
           aria-label="Progres tugas"
-          className="animate-rise-in anim-delay-6 min-w-0 rounded-2xl border border-zinc-200 bg-white p-5 md:col-span-12 dark:border-zinc-800 dark:bg-zinc-900"
+          className="animate-rise-in anim-delay-6 min-w-0 rounded-[24px] border border-zinc-200 bg-white p-5 shadow-sm md:col-span-12 dark:border-zinc-800 dark:bg-zinc-900"
         >
           <div className="flex items-baseline justify-between gap-2">
             <h2 className="font-serif text-xl font-semibold text-zinc-900 dark:text-zinc-50">

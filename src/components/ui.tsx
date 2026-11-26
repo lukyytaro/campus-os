@@ -27,7 +27,7 @@ type ButtonSize = "sm" | "md" | "lg";
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-sm",
+    "bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-md shadow-blue-600/25",
   secondary:
     "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 active:bg-zinc-300 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 dark:active:bg-zinc-600",
   outline:
@@ -35,13 +35,13 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   ghost:
     "text-zinc-700 hover:bg-zinc-100 active:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:active:bg-zinc-700",
   danger:
-    "bg-red-600 text-white hover:bg-red-700 active:bg-red-800 shadow-sm",
+    "bg-red-600 text-white hover:bg-red-700 active:bg-red-800 shadow-md shadow-red-600/25",
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  sm: "h-10 px-3 text-sm",
-  md: "h-10 px-4 text-sm",
-  lg: "h-11 px-5 text-base",
+  sm: "h-10 px-4 text-sm",
+  md: "h-11 px-5 text-sm",
+  lg: "h-12 px-6 text-base",
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -63,7 +63,7 @@ export function Button({
     <button
       type="button"
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
+      className={`pressable inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:pointer-events-none disabled:opacity-50 ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
       {...props}
     >
       {loading && (
@@ -116,7 +116,7 @@ export function Field({
 }
 
 const CONTROL_CLASS =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 text-[15px] text-zinc-900 placeholder:text-zinc-400 shadow-sm transition-[border-color,box-shadow] duration-150 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-blue-500";
+  "w-full rounded-2xl border border-zinc-300 bg-white px-4 text-[15px] text-zinc-900 placeholder:text-zinc-400 shadow-sm transition-[border-color,box-shadow,transform] duration-200 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-blue-400";
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   const { className = "", ...rest } = props;
@@ -296,7 +296,7 @@ export function Modal({
   // seluruh viewport dan berada di atas segalanya.
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-6"
+      className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-6"
       onClick={onClose}
       role="presentation"
     >
@@ -318,19 +318,19 @@ export function Modal({
             }, 120);
           }
         }}
-        className={`max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-xl outline-none sm:rounded-2xl dark:bg-zinc-900 ${
+        className={`animate-pop-in max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] bg-white shadow-2xl outline-none sm:rounded-[28px] dark:bg-zinc-900 ${
           wide ? "sm:max-w-2xl" : "sm:max-w-lg"
         }`}
       >
         <div className="sticky top-0 flex items-center justify-between gap-4 border-b border-zinc-200 bg-white px-5 py-4 dark:border-zinc-800 dark:bg-zinc-900">
-          <h2 className="font-serif text-lg font-semibold text-zinc-900 [text-wrap:balance] dark:text-zinc-50">
+          <h2 className="font-serif text-lg font-bold text-zinc-900 [text-wrap:balance] dark:text-zinc-50">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="pressable flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
           >
             <Icon name="x" className="h-5 w-5" />
           </button>
@@ -390,7 +390,7 @@ export function Skeleton({ className = "" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-lg bg-zinc-200/80 dark:bg-zinc-800 ${className}`}
+      className={`animate-shimmer rounded-2xl ${className}`}
     />
   );
 }
@@ -408,7 +408,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+      <div className="animate-rise-in flex h-14 w-14 items-center justify-center rounded-[20px] bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
         {icon}
       </div>
       <h3 className="mt-4 text-base font-semibold text-zinc-900 [text-wrap:balance] dark:text-zinc-50">
@@ -430,7 +430,7 @@ export function ErrorBanner({
   onRetry?: () => void;
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 dark:border-red-900/50 dark:bg-red-500/10">
+    <div className="animate-rise-in flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 dark:border-red-900/50 dark:bg-red-500/10">
       <Icon
         name="alert"
         className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400"
@@ -477,14 +477,14 @@ export function ProgressBar({
         </div>
       )}
       <div
-        className="h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
+        className="h-2.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
         role="progressbar"
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
       >
         <div
-          className="h-full rounded-full bg-blue-600 transition-[width] duration-300 ease-out"
+          className="progress-sheen h-full rounded-full bg-[linear-gradient(90deg,#00696d,#4cdada)] transition-[width] duration-500 ease-out dark:bg-[linear-gradient(90deg,#4cdada,#8fb3ec)]"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -533,7 +533,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto flex max-w-full items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg ${
+            className={`animate-toast-in pointer-events-auto flex max-w-full items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold shadow-xl ${
               toast.tone === "success"
                 ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
                 : "bg-red-600 text-white"

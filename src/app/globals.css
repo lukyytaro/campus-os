@@ -6,51 +6,57 @@
    mengikuti pilihan Sistem / Terang / Gelap di Pengaturan). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Tema "Biru Malam" (v1.3): kertas hangat + navy + emas. Skala zinc dan
-   biru Tailwind dipetakan ulang ke palet ini, sehingga seluruh halaman
-   yang memakai kelas warna zinc dan biru mengikuti tema tanpa mengubah
-   tiap file. Tiap shade dipilih agar bekerja di kedua perannya: mis.
-   zinc-900 adalah tinta teks di mode terang sekaligus permukaan kartu di
-   mode gelap — kedua perannya memakai navy yang hampir hitam. Warna
-   semantik (emerald/amber/red/violet) tidak diubah. */
+/* Tema "Material You" (v1.4): Material Design 3 dengan seed teal.
+   Skala zinc dan biru Tailwind dipetakan ulang ke palet tonal M3,
+   sehingga seluruh halaman yang memakai kelas warna zinc dan biru
+   mengikuti tema tanpa mengubah tiap file. zinc-* = netral M3
+   (surface/outline), blue-* = primary teal, gold-* = tertiary
+   (biru-violet). Warna semantik (emerald/amber/red/violet) tidak diubah.
+   Tiap shade dipilih agar bekerja di kedua perannya: mis. zinc-900
+   adalah tinta teks di mode terang sekaligus permukaan kartu di mode
+   gelap. */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system,
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-serif: "Sora", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* Kertas & tinta */
-  --color-zinc-50: #f4f2ec; /* latar halaman terang / teks terang di mode gelap */
-  --color-zinc-100: #e9e6dc; /* keping/chip terang / teks di mode gelap */
-  --color-zinc-200: #e4e0d2; /* garis tepi kartu terang */
-  --color-zinc-300: #d8d3c2; /* garis tepi input terang */
-  --color-zinc-400: #8b8fa0; /* teks redup (kedua mode) */
-  --color-zinc-500: #6e7488; /* teks sekunder terang */
-  --color-zinc-600: #5b6478; /* teks sekunder gelap */
-  --color-zinc-700: #3a445c; /* label terang / garis tepi input gelap */
-  --color-zinc-800: #232f4a; /* permukaan sekunder gelap / garis tepi gelap */
-  --color-zinc-900: #182238; /* tinta terang / permukaan kartu gelap */
-  --color-zinc-950: #0f1626; /* latar halaman gelap / blok kode */
+  /* Netral M3 — permukaan & garis tepi */
+  --color-zinc-50: #f4fbfa; /* latar halaman terang / teks terang di mode gelap */
+  --color-zinc-100: #e9f1f0; /* keping/chip terang / teks di mode gelap */
+  --color-zinc-200: #dee6e5; /* garis tepi kartu terang */
+  --color-zinc-300: #bec9c8; /* garis tepi input terang */
+  --color-zinc-400: #899393; /* teks redup (kedua mode) */
+  --color-zinc-500: #6f7979; /* teks sekunder terang */
+  --color-zinc-600: #4a6363; /* teks sekunder gelap */
+  --color-zinc-700: #3a4b4b; /* label terang / garis tepi input gelap */
+  --color-zinc-800: #212b2b; /* permukaan sekunder gelap / garis tepi gelap */
+  --color-zinc-900: #161d1d; /* tinta terang / permukaan kartu gelap */
+  --color-zinc-950: #0e1515; /* latar halaman gelap / blok kode */
 
-  /* Navy */
-  --color-blue-50: #eef0f5;
-  --color-blue-100: #dde3ee;
-  --color-blue-200: #c3cee2;
-  --color-blue-300: #b9c6e4;
-  --color-blue-400: #93a8d6;
-  --color-blue-500: #5b7ab5;
-  --color-blue-600: #1b2a4a;
-  --color-blue-700: #16223a;
-  --color-blue-800: #0f1830;
-  --color-blue-900: #0b1226;
+  /* Primary teal M3 */
+  --color-blue-50: #e6f6f6;
+  --color-blue-100: #bdeaea;
+  --color-blue-200: #8fdbdb;
+  --color-blue-300: #6fd3d3;
+  --color-blue-400: #4cdada;
+  --color-blue-500: #1e9e9e;
+  --color-blue-600: #00696d;
+  --color-blue-700: #00565a;
+  --color-blue-800: #004f52;
+  --color-blue-900: #003737;
 
-  /* Emas aksen */
-  --color-gold-100: #f7f0d3;
-  --color-gold-300: #ecd28a;
-  --color-gold-400: #e8c95a;
-  --color-gold-500: #c9a227;
-  --color-gold-600: #9a7b1a;
-  --color-gold-700: #7a5f14;
+  /* Tertiary M3 (biru-violet) — aksen */
+  --color-gold-100: #e3ecff;
+  --color-gold-300: #b9cff5;
+  --color-gold-400: #8fb3ec;
+  --color-gold-500: #4b607c;
+  --color-gold-600: #3d4f66;
+  --color-gold-700: #2e3d4f;
+
+  /* Kurva pegas M3-expressive untuk interaksi */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
 }
 
 html {
@@ -64,7 +70,7 @@ body {
 }
 
 ::selection {
-  background-color: rgb(201 162 39 / 0.25);
+  background-color: rgb(0 105 109 / 0.25);
 }
 
 /* Angka tabular untuk semua elemen yang menampilkan angka dinamis. */
@@ -82,15 +88,19 @@ img {
   outline-color: rgb(255 255 255 / 0.1);
 }
 
-/* Animasi masuk halaman dan kemunculan konten — CSS-only, cepat dan
-   halus (150–250ms, ease-out). Tunduk pada aturan prefers-reduced-motion
-   di bawah (durasi dipaksa 0,01ms bila pengguna mematikan gerakan).
-   PENTING: keyframe akhir HANYA opacity — tanpa transform. Fill mode
-   `both` mempertahankan keyframe akhir selamanya; transform yang
-   tertinggal (walau translateY(0)) membuat elemen menjadi stacking
-   context permanen sekaligus containing block bagi turunan
-   position:fixed, sehingga Modal yang dirender di dalam wrapper konten
-   terjebak di bawah header/bottom nav (bug v1.1). */
+/* ------------------------------------------------------------------ */
+/* Animasi — CSS-only, cepat dan halus, hemat baterai di HP low-end.   */
+/* ATURAN PENTING (bug v1.1): keyframe AKHIR animasi masuk yang dipakai */
+/* pada wrapper halaman/konten HANYA opacity — tanpa transform. Fill    */
+/* mode `both` mempertahankan keyframe akhir selamanya; transform yang  */
+/* tertinggal (walau translateY(0)) membuat elemen menjadi stacking    */
+/* context permanen sekaligus containing block bagi turunan             */
+/* position:fixed, sehingga Modal yang dirender di dalam wrapper       */
+/* konten terjebak di bawah header/bottom nav. Animasi dengan transform */
+/* di keyframe akhir (pop-in, toast-in, scale-in) HANYA dipakai pada   */
+/* elemen yang di-portal ke document.body atau tidak membungkus Modal.  */
+/* ------------------------------------------------------------------ */
+
 @keyframes page-enter {
   from {
     opacity: 0;
@@ -104,24 +114,180 @@ img {
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
   }
 }
 
+/* Muncul berjenjang untuk daftar (kartu matkul, tugas, jadwal). */
+@keyframes rise-in-soft {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Modal & dialog: di-portal ke body, transform di akhir aman. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Toast: melayang masuk dari bawah dengan pegas. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Fade murni untuk backdrop & overlay. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Kilau skeleton: gradasi bergerak menyapu permukaan. */
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Kilau bergerak di atas progress bar. */
+@keyframes progress-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* Denyut halus untuk indikator "Berlangsung". */
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
 /* Transisi antar halaman: dipakai wrapper konten di AppShell yang
    di-remount setiap pathname berubah (key={pathname}). */
 .animate-page-enter {
-  animation: page-enter 200ms ease-out both;
+  animation: page-enter 220ms var(--ease-emphasized) both;
 }
 
-/* Kemunculan kartu/daftar berjenjang (dipakai beranda). */
+/* Kemunculan kartu/daftar berjenjang (dipakai beranda & daftar). */
 .animate-rise-in {
-  animation: rise-in 220ms ease-out both;
+  animation: rise-in 260ms var(--ease-emphasized) both;
 }
 
+.animate-rise-in-soft {
+  animation: rise-in-soft 320ms var(--ease-emphasized) both;
+}
+
+.animate-pop-in {
+  animation: pop-in 280ms var(--ease-spring) both;
+}
+
+.animate-toast-in {
+  animation: toast-in 320ms var(--ease-spring) both;
+}
+
+.animate-fade-in {
+  animation: fade-in 180ms ease-out both;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 1.6s ease-in-out infinite;
+}
+
+/* Skeleton dengan kilau bergerak (gantikan animate-pulse polos). */
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgb(222 230 229 / 0.9) 25%,
+    rgb(244 251 250 / 0.9) 50%,
+    rgb(222 230 229 / 0.9) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.dark .animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgb(33 43 43 / 0.9) 25%,
+    rgb(44 54 54 / 0.9) 50%,
+    rgb(33 43 43 / 0.9) 75%
+  );
+  background-size: 200% 100%;
+}
+
+/* Kilau di atas progress bar (elemen ::after di dalam bar). */
+.progress-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.45),
+    transparent
+  );
+  animation: progress-sheen 1.8s ease-in-out infinite;
+}
+
+/* Transisi pegas M3 untuk tombol & kartu interaktif. */
+.spring-transition {
+  transition-timing-function: var(--ease-spring);
+}
+
+.pressable {
+  transition:
+    transform 180ms var(--ease-spring),
+    background-color 180ms ease-out,
+    box-shadow 180ms ease-out,
+    border-color 180ms ease-out;
+}
+
+.pressable:active {
+  transform: scale(0.96);
+}
+
+/* Delay berjenjang — sampai 12 langkah untuk daftar panjang. */
 .anim-delay-1 {
   animation-delay: 40ms;
 }
@@ -146,12 +312,37 @@ img {
   animation-delay: 240ms;
 }
 
+.anim-delay-7 {
+  animation-delay: 280ms;
+}
+
+.anim-delay-8 {
+  animation-delay: 320ms;
+}
+
+.anim-delay-9 {
+  animation-delay: 360ms;
+}
+
+.anim-delay-10 {
+  animation-delay: 400ms;
+}
+
+.anim-delay-11 {
+  animation-delay: 440ms;
+}
+
+.anim-delay-12 {
+  animation-delay: 480ms;
+}
+
 /* Kurangi gerakan bila pengguna mengaturnya di sistem. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
