@@ -63,7 +63,7 @@ export function Button({
     <button
       type="button"
       disabled={disabled || loading}
-      className={`pressable inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:pointer-events-none disabled:opacity-50 ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
+      className={`pressable ripple inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:pointer-events-none disabled:opacity-50 ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
       {...props}
     >
       {loading && (
@@ -408,7 +408,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
-      <div className="animate-rise-in flex h-14 w-14 items-center justify-center rounded-[20px] bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+      <div className="animate-rise-in animate-floaty flex h-14 w-14 items-center justify-center rounded-[20px] bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
         {icon}
       </div>
       <h3 className="mt-4 text-base font-semibold text-zinc-900 [text-wrap:balance] dark:text-zinc-50">
@@ -484,7 +484,7 @@ export function ProgressBar({
         aria-valuemax={100}
       >
         <div
-          className="progress-sheen h-full rounded-full bg-[linear-gradient(90deg,#00696d,#4cdada)] transition-[width] duration-500 ease-out dark:bg-[linear-gradient(90deg,#4cdada,#8fb3ec)]"
+          className="progress-sheen h-full rounded-full bg-[linear-gradient(90deg,#1e66b8,#6f33a3)] transition-[width] duration-500 ease-out dark:bg-[linear-gradient(90deg,#9fc9f9,#cea7f1)]"
           style={{ width: `${pct}%` }}
         />
       </div>

@@ -459,7 +459,7 @@ function NilaiPageInner() {
                               <span
                                 className="h-2 w-2 shrink-0 rounded-full"
                                 style={{
-                                  backgroundColor: course?.color ?? "#1B2A4A",
+                                  backgroundColor: course?.color ?? "#1E66B8",
                                 }}
                                 aria-hidden="true"
                               />

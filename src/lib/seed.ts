@@ -95,16 +95,16 @@ export async function seedSampleData(
   const coursesToInsert = [
     // Semester 1
     { user_id: userId, name: "Pengantar Teknologi Informasi", code: "IF101", lecturer: "Dr. Rina Kartika, M.Kom.", semester: 1, sks: 3, color: "#059669" },
-    { user_id: userId, name: "Algoritma dan Pemrograman", code: "IF102", lecturer: "Agus Pratama, M.T.", semester: 1, sks: 4, color: "#2563EB" },
+    { user_id: userId, name: "Algoritma dan Pemrograman", code: "IF102", lecturer: "Agus Pratama, M.T.", semester: 1, sks: 4, color: "#1E66B8" },
     { user_id: userId, name: "Matematika Diskrit", code: "IF103", lecturer: "Dewi Lestari, M.Si.", semester: 1, sks: 3, color: "#D97706" },
     { user_id: userId, name: "Bahasa Indonesia", code: "MKU101", lecturer: "Sari Wulandari, M.Pd.", semester: 1, sks: 2, color: "#0891B2" },
     // Semester 2
-    { user_id: userId, name: "Struktur Data", code: "IF201", lecturer: "Agus Pratama, M.T.", semester: 2, sks: 3, color: "#2563EB" },
+    { user_id: userId, name: "Struktur Data", code: "IF201", lecturer: "Agus Pratama, M.T.", semester: 2, sks: 3, color: "#1E66B8" },
     { user_id: userId, name: "Organisasi Komputer", code: "IF202", lecturer: "Bambang Setiawan, M.Kom.", semester: 2, sks: 3, color: "#DC2626" },
     { user_id: userId, name: "Kalkulus", code: "IF203", lecturer: "Dewi Lestari, M.Si.", semester: 2, sks: 3, color: "#D97706" },
     { user_id: userId, name: "Pendidikan Kewarganegaraan", code: "MKU201", lecturer: "Hendra Gunawan, M.H.", semester: 2, sks: 2, color: "#059669" },
     // Semester 3 (semester aktif)
-    { user_id: userId, name: "Basis Data", code: "IF301", lecturer: "Dr. Ahmad Santoso, M.Kom.", semester: 3, sks: 3, color: "#2563EB" },
+    { user_id: userId, name: "Basis Data", code: "IF301", lecturer: "Dr. Ahmad Santoso, M.Kom.", semester: 3, sks: 3, color: "#1E66B8" },
     { user_id: userId, name: "Pemrograman Web", code: "IF302", lecturer: "Siti Rahmawati, M.T.", semester: 3, sks: 3, color: "#059669" },
     { user_id: userId, name: "Sistem Informasi Manajemen", code: "IF303", lecturer: "Budi Hartono, M.M.", semester: 3, sks: 2, color: "#D97706" },
     { user_id: userId, name: "Statistika", code: "IF304", lecturer: "Dewi Lestari, M.Si.", semester: 3, sks: 3, color: "#DC2626" },

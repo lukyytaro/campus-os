@@ -32,13 +32,14 @@ function useIsDark(): boolean {
 
 function chartColors(dark: boolean) {
   return {
-    grid: dark ? "#232f4a" : "#efede4",
-    tick: dark ? "#8b8fa0" : "#8b8fa0",
-    tooltipBg: dark ? "#182238" : "#ffffff",
-    tooltipBorder: dark ? "#2a3550" : "#e4e0d2",
-    tooltipText: dark ? "#eceef2" : "#1a2233",
-    // Warna aksen garis/batang: navy di mode terang, biru baja di gelap.
-    accent: dark ? "#93a8d6" : "#1b2a4a",
+    grid: dark ? "#293038" : "#e9eef4",
+    tick: dark ? "#8793a1" : "#7d8b9b",
+    tooltipBg: dark ? "#1a1f26" : "#ffffff",
+    tooltipBorder: dark ? "#3d4751" : "#cbd3dc",
+    tooltipText: dark ? "#e4eaf1" : "#141c24",
+    // Warna aksen garis/batang: primary biru konsep di mode terang,
+    // primary terang di mode gelap.
+    accent: dark ? "#9fc9f9" : "#1e66b8",
   };
 }
 
@@ -153,14 +154,14 @@ export function WeeklyStudyBarChart({
 
 const DONUT_COLORS = {
   light: {
-    selesai: "#1b2a4a",
-    proses: "#c9a227",
-    belum: "#d8d3c2",
+    selesai: "#1e66b8",
+    proses: "#6f33a3",
+    belum: "#d9e1ea",
   },
   dark: {
-    selesai: "#93a8d6",
-    proses: "#e8c95a",
-    belum: "#3a445c",
+    selesai: "#9fc9f9",
+    proses: "#cea7f1",
+    belum: "#293038",
   },
 };
 

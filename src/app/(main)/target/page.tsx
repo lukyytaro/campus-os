@@ -411,7 +411,7 @@ function TargetPageInner() {
                 <li key={log.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                   <span
                     className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: course?.color ?? "#1B2A4A" }}
+                    style={{ backgroundColor: course?.color ?? "#1E66B8" }}
                     aria-hidden="true"
                   />
                   <div className="min-w-0 flex-1">

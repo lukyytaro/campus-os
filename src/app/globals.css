@@ -6,56 +6,59 @@
    mengikuti pilihan Sistem / Terang / Gelap di Pengaturan). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Tema "Material You" (v1.4): Material Design 3 dengan seed teal.
-   Skala zinc dan biru Tailwind dipetakan ulang ke palet tonal M3,
-   sehingga seluruh halaman yang memakai kelas warna zinc dan biru
-   mengikuti tema tanpa mengubah tiap file. zinc-* = netral M3
-   (surface/outline), blue-* = primary teal, gold-* = tertiary
-   (biru-violet). Warna semantik (emerald/amber/red/violet) tidak diubah.
+/* Tema "Material You" persis konsep ruang (v1.5): Material Design 3
+   dengan seed BIRU hue 212 — BUKAN teal v1.4. Token warna diambil
+   langsung dari ~/workspace/ts-spaces/campusos-material-you-concept/
+   index.html (:root light/dark). Skala zinc dan biru Tailwind dipetakan
+   ulang ke palet tonal M3, sehingga seluruh halaman yang memakai kelas
+   warna zinc dan biru mengikuti tema tanpa mengubah tiap file. zinc-* =
+   netral M3 (surface/outline), blue-* = primary biru, gold-* = tertiary
+   (ungu). Warna semantik (emerald/amber/red/violet) tidak diubah.
    Tiap shade dipilih agar bekerja di kedua perannya: mis. zinc-900
    adalah tinta teks di mode terang sekaligus permukaan kartu di mode
    gelap. */
 @theme {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Sora", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Roboto Flex", "Segoe UI", system-ui, -apple-system,
+    sans-serif;
+  --font-serif: "Roboto Flex", "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* Netral M3 — permukaan & garis tepi */
-  --color-zinc-50: #f4fbfa; /* latar halaman terang / teks terang di mode gelap */
-  --color-zinc-100: #e9f1f0; /* keping/chip terang / teks di mode gelap */
-  --color-zinc-200: #dee6e5; /* garis tepi kartu terang */
-  --color-zinc-300: #bec9c8; /* garis tepi input terang */
-  --color-zinc-400: #899393; /* teks redup (kedua mode) */
-  --color-zinc-500: #6f7979; /* teks sekunder terang */
-  --color-zinc-600: #4a6363; /* teks sekunder gelap */
-  --color-zinc-700: #3a4b4b; /* label terang / garis tepi input gelap */
-  --color-zinc-800: #212b2b; /* permukaan sekunder gelap / garis tepi gelap */
-  --color-zinc-900: #161d1d; /* tinta terang / permukaan kartu gelap */
-  --color-zinc-950: #0e1515; /* latar halaman gelap / blok kode */
+  /* Netral M3 — permukaan & garis tepi (seed Biru 212) */
+  --color-zinc-50: #f9fbfd; /* surface terang / teks terang di mode gelap */
+  --color-zinc-100: #f1f5f9; /* surface-low terang / teks di mode gelap */
+  --color-zinc-200: #e9eef4; /* surface-container terang / garis tepi gelap */
+  --color-zinc-300: #cbd3dc; /* outline-variant terang */
+  --color-zinc-400: #7d8b9b; /* outline (kedua mode) */
+  --color-zinc-500: #495665; /* on-surface-variant terang */
+  --color-zinc-600: #39465a; /* teks sekunder terang / garis tepi gelap */
+  --color-zinc-700: #2b3747; /* label terang / garis tepi input gelap */
+  --color-zinc-800: #21272e; /* surface-high gelap / garis tepi gelap */
+  --color-zinc-900: #151a20; /* on-surface terang / surface-low gelap */
+  --color-zinc-950: #0f1318; /* surface gelap / blok kode */
 
-  /* Primary teal M3 */
-  --color-blue-50: #e6f6f6;
-  --color-blue-100: #bdeaea;
-  --color-blue-200: #8fdbdb;
-  --color-blue-300: #6fd3d3;
-  --color-blue-400: #4cdada;
-  --color-blue-500: #1e9e9e;
-  --color-blue-600: #00696d;
-  --color-blue-700: #00565a;
-  --color-blue-800: #004f52;
-  --color-blue-900: #003737;
+  /* Primary biru M3 (seed 212) */
+  --color-blue-50: #d0e4fb; /* primary-container terang */
+  --color-blue-100: #dce5ef; /* secondary-container terang */
+  --color-blue-200: #bcd4f0;
+  --color-blue-300: #79abe4;
+  --color-blue-400: #7fb0e8; /* aksen terang di mode gelap */
+  --color-blue-500: #2e7cc8;
+  --color-blue-600: #1e66b8; /* primary terang */
+  --color-blue-700: #175391;
+  --color-blue-800: #0c3564; /* on-primary-container terang */
+  --color-blue-900: #0a2547;
 
-  /* Tertiary M3 (biru-violet) — aksen */
-  --color-gold-100: #e3ecff;
-  --color-gold-300: #b9cff5;
-  --color-gold-400: #8fb3ec;
-  --color-gold-500: #4b607c;
-  --color-gold-600: #3d4f66;
-  --color-gold-700: #2e3d4f;
+  /* Tertiary M3 (ungu, hue 272) — aksen */
+  --color-gold-100: #e7d4f7; /* tertiary-container terang */
+  --color-gold-300: #cba9ee;
+  --color-gold-400: #a66ed9;
+  --color-gold-500: #6f33a3; /* tertiary terang */
+  --color-gold-600: #572a86;
+  --color-gold-700: #3a1859; /* on-tertiary-container terang */
 
-  /* Kurva pegas M3-expressive untuk interaksi */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Kurva gerak konsep: pegas M3 untuk interaksi, emphasized untuk sheet */
+  --ease-spring: cubic-bezier(0.34, 1.35, 0.4, 1);
+  --ease-emph: cubic-bezier(0.2, 0.9, 0.25, 1);
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -70,7 +73,7 @@ body {
 }
 
 ::selection {
-  background-color: rgb(0 105 109 / 0.25);
+  background-color: rgb(30 102 184 / 0.25);
 }
 
 /* Angka tabular untuk semua elemen yang menampilkan angka dinamis. */
@@ -114,7 +117,7 @@ img {
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(22px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -136,7 +139,7 @@ img {
 @keyframes pop-in {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.96);
+    transform: translateY(46px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -186,6 +189,25 @@ img {
   }
 }
 
+/* Ripple Material (konsep): lingkaran membesar dari titik sentuh. */
+@keyframes rip {
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* Ikon empty-state melayang pelan (konsep: floaty 3.2s). */
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
 /* Denyut halus untuk indikator "Berlangsung". */
 @keyframes pulse-soft {
   0%,
@@ -203,9 +225,10 @@ img {
   animation: page-enter 220ms var(--ease-emphasized) both;
 }
 
-/* Kemunculan kartu/daftar berjenjang (dipakai beranda & daftar). */
+/* Kemunculan kartu/daftar berjenjang (dipakai beranda & daftar).
+   Durasi 650ms mengikuti riseIn konsep. */
 .animate-rise-in {
-  animation: rise-in 260ms var(--ease-emphasized) both;
+  animation: rise-in 650ms var(--ease-emphasized) both;
 }
 
 .animate-rise-in-soft {
@@ -213,7 +236,7 @@ img {
 }
 
 .animate-pop-in {
-  animation: pop-in 280ms var(--ease-spring) both;
+  animation: pop-in 450ms var(--ease-emph) both;
 }
 
 .animate-toast-in {
@@ -232,9 +255,9 @@ img {
 .animate-shimmer {
   background: linear-gradient(
     90deg,
-    rgb(222 230 229 / 0.9) 25%,
-    rgb(244 251 250 / 0.9) 50%,
-    rgb(222 230 229 / 0.9) 75%
+    rgb(233 238 244 / 0.9) 25%,
+    rgb(249 251 253 / 0.9) 50%,
+    rgb(233 238 244 / 0.9) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
@@ -243,11 +266,34 @@ img {
 .dark .animate-shimmer {
   background: linear-gradient(
     90deg,
-    rgb(33 43 43 / 0.9) 25%,
-    rgb(44 54 54 / 0.9) 50%,
-    rgb(33 43 43 / 0.9) 75%
+    rgb(33 39 46 / 0.9) 25%,
+    rgb(41 48 56 / 0.9) 50%,
+    rgb(33 39 46 / 0.9) 75%
   );
   background-size: 200% 100%;
+}
+
+/* Ikon empty-state melayang pelan (konsep). */
+.animate-floaty {
+  animation: floaty 3.2s ease-in-out infinite;
+}
+
+/* Ripple Material (konsep): pasang class .ripple pada elemen yang bisa
+   ditekan; AppShell menambahkan span .rip di titik sentuh via pointerdown. */
+.ripple {
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ripple .rip {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: currentColor;
+  opacity: 0.14;
+  transform: scale(0);
+  animation: rip 0.55s var(--ease-emphasized) forwards;
 }
 
 /* Kilau di atas progress bar (elemen ::after di dalam bar). */

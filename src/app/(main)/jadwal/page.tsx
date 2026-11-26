@@ -363,7 +363,7 @@ function JadwalPageInner() {
       >
         <span
           className="mt-1 h-9 w-1 shrink-0 rounded-full"
-          style={{ backgroundColor: course?.color ?? "#1B2A4A" }}
+          style={{ backgroundColor: course?.color ?? "#1E66B8" }}
           aria-hidden="true"
         />
         <div className="min-w-0 flex-1">
@@ -628,7 +628,7 @@ function JadwalPageInner() {
                                 : {
                                     backgroundColor:
                                       coursesById.get(item.course_id ?? "")
-                                        ?.color ?? "#1B2A4A",
+                                        ?.color ?? "#1E66B8",
                                   }
                             }
                             aria-hidden="true"

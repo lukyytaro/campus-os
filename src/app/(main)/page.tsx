@@ -293,6 +293,21 @@ export default function DashboardPage() {
   const ringOffset =
     weekTasks.length > 0 ? 150.8 * (1 - weekDone / weekTasks.length) : 150.8;
 
+  // Cincin IPK konsep: r=40 → keliling 251,3; predikat standar Indonesia.
+  const ipkPct =
+    ipSemester === null ? 0 : Math.round((ipSemester / 4) * 100);
+  const ipkRingOffset = 251.3 * (1 - (ipSemester ?? 0) / 4);
+  const ipkPredikat =
+    ipSemester === null
+      ? "Belum ada nilai semester ini"
+      : ipSemester >= 3.5
+        ? "Predikat Sangat Memuaskan"
+        : ipSemester >= 3
+          ? "Predikat Memuaskan"
+          : ipSemester >= 2.5
+            ? "Predikat Cukup"
+            : "Predikat Kurang";
+
   return (
     <div className="space-y-6">
       {/* Sapaan — tanggal kapital + serif besar, sesuai mockup. */}
@@ -305,79 +320,116 @@ export default function DashboardPage() {
         </h1>
       </header>
 
-      {/* Hero IPK — kartu navy dengan angka serif besar. */}
+      {/* Hero IPK — kartu primary-container ala konsep (biru muda, teks
+          biru gelap, cincin progres di kanan, lingkaran dekoratif). */}
       <section
         aria-label="IPK semester ini"
-        className="animate-rise-in anim-delay-1 relative overflow-hidden rounded-[28px] bg-[linear-gradient(155deg,#00696d_0%,#004f52_100%)] p-[18px_22px_16px] text-white shadow-lg shadow-blue-600/25 ring-1 ring-black/5 dark:ring-white/10"
+        className="animate-rise-in anim-delay-1 relative overflow-hidden rounded-[32px] bg-blue-50 p-6 text-blue-800 shadow-sm ring-1 ring-black/5 dark:bg-[#1d497c] dark:text-[#cfe4fc] dark:ring-white/10"
       >
-        <svg
+        <div
           aria-hidden="true"
-          className="absolute top-0.5 right-1.5 opacity-30"
-          width="110"
-          height="110"
-          viewBox="0 0 110 110"
-          fill="none"
-          stroke="#8fb3ec"
-          strokeWidth="1.4"
-        >
-          <circle cx="55" cy="55" r="44" />
-          <circle cx="55" cy="55" r="34" />
-          <path d="M55 30v50M30 55h50" opacity=".6" />
-        </svg>
-        <p className="text-[11.5px] font-bold tracking-[2.4px] text-[#bdeaea] uppercase">
-          IPK Semester Ini
-        </p>
-        <p className="mt-2.5 flex items-baseline gap-2.5">
-          <span className="font-serif text-[52px] leading-none font-semibold tracking-[-1px] tabular-nums">
-            {ipSemester === null ? "—" : formatScore(ipSemester)}
+          className="absolute -top-14 -right-14 h-[190px] w-[190px] rounded-full bg-blue-800/10 dark:bg-white/10"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-[84px] right-9 h-[150px] w-[150px] rounded-full bg-blue-800/5 dark:bg-white/5"
+        />
+        <div className="relative z-[1] flex items-center gap-5">
+          <div className="min-w-0">
+            <p className="text-[11.5px] font-bold tracking-[2.4px] uppercase opacity-70">
+              IPK Semester Ini
+            </p>
+            <p className="mt-2.5 flex items-baseline gap-2.5">
+              <span className="text-[52px] leading-none font-extrabold tracking-[-1px] tabular-nums">
+                {ipSemester === null ? "—" : formatScore(ipSemester)}
+              </span>
+              <span className="text-[15px] opacity-70">dari 4,00</span>
+            </p>
+            <p className="mt-2 text-[13.5px] opacity-85">{ipkPredikat}</p>
+          </div>
+          <span className="relative ml-auto h-24 w-24 shrink-0">
+            <svg
+              width="96"
+              height="96"
+              viewBox="0 0 96 96"
+              className="-rotate-90"
+              aria-hidden="true"
+            >
+              <circle
+                cx="48"
+                cy="48"
+                r="40"
+                fill="none"
+                strokeWidth="9"
+                className="stroke-blue-800/15 dark:stroke-white/20"
+              />
+              <circle
+                cx="48"
+                cy="48"
+                r="40"
+                fill="none"
+                strokeWidth="9"
+                strokeLinecap="round"
+                strokeDasharray="251.3"
+                strokeDashoffset={ipkRingOffset}
+                className="stroke-current transition-[stroke-dashoffset] duration-1000 ease-out"
+              />
+            </svg>
+            <span className="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <b className="text-[15px] leading-tight font-extrabold tabular-nums">
+                {ipkPct}%
+              </b>
+              <span className="text-[10px] font-semibold opacity-70">
+                dari 4,00
+              </span>
+            </span>
           </span>
-          <span className="text-[15px] text-[#bdeaea]">dari 4,00</span>
-        </p>
+        </div>
         <div className="mt-2.5 flex gap-4">
           <div>
-            <b className="block font-serif text-[19px] leading-tight font-semibold tabular-nums">
+            <b className="block text-[19px] leading-tight font-extrabold tabular-nums">
               {activeSemester}
             </b>
-            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap text-[#bdeaea] uppercase">
+            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap uppercase opacity-70">
               Semester
             </span>
           </div>
           <div>
-            <b className="block font-serif text-[19px] leading-tight font-semibold tabular-nums">
+            <b className="block text-[19px] leading-tight font-extrabold tabular-nums">
               {semesterCourses.length}
             </b>
-            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap text-[#bdeaea] uppercase">
+            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap uppercase opacity-70">
               Matkul
             </span>
           </div>
           <div>
-            <b className="block font-serif text-[19px] leading-tight font-semibold tabular-nums">
+            <b className="block text-[19px] leading-tight font-extrabold tabular-nums">
               {semesterSks}
             </b>
-            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap text-[#bdeaea] uppercase">
+            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap uppercase opacity-70">
               SKS
             </span>
           </div>
           <div>
-            <b className="block font-serif text-[19px] leading-tight font-semibold tabular-nums">
+            <b className="block text-[19px] leading-tight font-extrabold tabular-nums">
               {activeTasks}
             </b>
-            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap text-[#bdeaea] uppercase">
+            <span className="text-[11px] font-semibold tracking-[0.4px] whitespace-nowrap uppercase opacity-70">
               Tugas aktif
             </span>
           </div>
         </div>
-        <div className="my-3.5 h-px bg-white/20" />
+        <div className="my-3.5 h-px bg-blue-800/15 dark:bg-white/15" />
         <div className="flex items-baseline justify-between gap-2 text-[13.5px]">
           <span>Tugas minggu ini</span>
-          <b className="text-[14.5px] text-gold-400">
+          <b className="text-[14.5px] text-blue-800 dark:text-[#cfe4fc]">
             {weekTasks.length === 0
               ? "Tidak ada deadline"
               : `${weekDone} dari ${weekTasks.length} selesai`}
           </b>
         </div>
         <div
-          className="mt-2.5 h-[7px] overflow-hidden rounded-full bg-white/20"
+          className="mt-2.5 h-[7px] overflow-hidden rounded-full bg-blue-800/15 dark:bg-white/15"
           role="progressbar"
           aria-valuenow={weekPct}
           aria-valuemin={0}
@@ -392,7 +444,7 @@ export default function DashboardPage() {
         <div className="mt-3.5">
           <Link
             href="/nilai"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#bdeaea] hover:text-white hover:underline"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-blue-100 px-4 text-[13px] font-semibold text-blue-800 transition-colors hover:bg-blue-200 dark:bg-white/15 dark:text-[#cfe4fc] dark:hover:bg-white/25"
           >
             Lihat rincian nilai & IPK
             <Icon name="chevronRight" className="h-4 w-4" />
@@ -420,7 +472,7 @@ export default function DashboardPage() {
               r="24"
               fill="none"
               strokeWidth="6"
-              className="stroke-[#ECEEF2] dark:stroke-zinc-800"
+              className="stroke-zinc-200 dark:stroke-zinc-800"
             />
             <circle
               cx="29"
@@ -463,19 +515,19 @@ export default function DashboardPage() {
       <div className="animate-rise-in anim-delay-2 flex flex-wrap gap-2">
         <Link
           href="/tugas?baru=1"
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-blue-600 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700"
         >
           <Icon name="plus" className="h-4 w-4" /> Tambah tugas
         </Link>
         <Link
           href="/catatan?baru=1"
-          className="inline-flex h-10 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+          className="inline-flex h-10 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
         >
           <Icon name="plus" className="h-4 w-4" /> Tambah catatan
         </Link>
         <Link
           href="/target?catat=1"
-          className="inline-flex h-10 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+          className="inline-flex h-10 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
         >
           <Icon name="clock" className="h-4 w-4" /> Catat jam belajar
         </Link>
@@ -529,7 +581,7 @@ export default function DashboardPage() {
               return (
                 <li
                   key={s.id}
-                  className="flex items-center gap-3 border-b border-[#EFEDE4] py-2.5 last:border-b-0 dark:border-zinc-800"
+                  className="flex items-center gap-3 border-b border-zinc-200 py-2.5 last:border-b-0 dark:border-zinc-800"
                 >
                   <span className="w-[42px] shrink-0 font-serif text-[15px] font-semibold text-blue-700 tabular-nums dark:text-blue-300">
                     {formatTime(s.start_time)}

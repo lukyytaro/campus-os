@@ -137,7 +137,7 @@ export const DAY_NAMES_SHORT = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
 
 /** Palet warna label mata kuliah (dipakai di kalender & daftar). */
 export const COURSE_COLORS = [
-  "#2563EB", // biru (aksen utama)
+  "#1E66B8", // biru (aksen utama)
   "#059669", // hijau
   "#D97706", // kuning gelap
   "#DC2626", // merah
@@ -149,9 +149,9 @@ export const COURSE_COLORS = [
 
 /** Nama warna Indonesia untuk setiap entri COURSE_COLORS — dipakai
  *  sebagai aria-label radio warna agar screen reader membacakan nama
- *  ("Biru"), bukan kode hex ("#2563EB"). */
+ *  ("Biru"), bukan kode hex ("#1E66B8"). */
 export const COURSE_COLOR_NAMES: Record<string, string> = {
-  "#2563EB": "Biru",
+  "#1E66B8": "Biru",
   "#059669": "Hijau",
   "#D97706": "Kuning gelap",
   "#DC2626": "Merah",

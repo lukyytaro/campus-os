@@ -165,6 +165,29 @@ export function AppShell({ children }: { children: ReactNode }) {
     return watchSystemTheme();
   }, []);
 
+  // Ripple Material (konsep): lingkaran membesar dari titik sentuh pada
+  // elemen .ripple; span .rip dihapus 600ms setelah muncul.
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      const host = (e.target as HTMLElement | null)?.closest<HTMLElement>(
+        ".ripple",
+      );
+      if (!host) return;
+      const rect = host.getBoundingClientRect();
+      const d = Math.max(rect.width, rect.height);
+      const rip = document.createElement("span");
+      rip.className = "rip";
+      rip.style.width = `${d}px`;
+      rip.style.height = `${d}px`;
+      rip.style.left = `${e.clientX - rect.left - d / 2}px`;
+      rip.style.top = `${e.clientY - rect.top - d / 2}px`;
+      host.appendChild(rip);
+      window.setTimeout(() => rip.remove(), 600);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+
   // M3: pengingat deadline diperiksa di shell — berlaku untuk semua
   // halaman, bukan hanya Dashboard. Diperiksa saat aplikasi siap dan
   // berkala (30 menit) selama aplikasi terbuka; maybeNotifyUpcoming
@@ -379,7 +402,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`pressable flex items-center gap-3 rounded-full px-4 py-2.5 text-[15px] font-semibold ${
+                  className={`pressable ripple flex items-center gap-3 rounded-full px-4 py-2.5 text-[15px] font-semibold ${
                     active
                       ? "bg-blue-100 text-blue-800 shadow-sm dark:bg-blue-500/15 dark:text-blue-300"
                       : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
@@ -401,7 +424,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               href="/pengaturan"
               className="pressable flex items-center gap-3 rounded-full px-2 py-2 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-100 text-sm font-semibold text-gold-700 dark:bg-gold-600/25 dark:text-gold-300">
                 {initials}
               </span>
               <span className="min-w-0 flex-1">
@@ -439,7 +462,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-label="Pengaturan"
               className="flex items-center gap-2 rounded-full bg-zinc-100 py-1.5 pr-3.5 pl-1.5 transition-colors hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white dark:bg-gold-500 dark:text-zinc-950">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold-100 text-xs font-bold text-gold-700 dark:bg-gold-600/25 dark:text-gold-300">
                 {initials}
               </span>
               <span className="max-w-24 truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50">
@@ -481,7 +504,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`pressable relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] font-semibold ${
+                  className={`pressable ripple relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] font-semibold ${
                     active
                       ? "text-blue-700 dark:text-blue-300"
                       : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
