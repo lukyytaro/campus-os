@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "@/components/AppShell";
 import { CoursePicker } from "@/components/CoursePicker";
@@ -31,6 +31,37 @@ import {
 } from "@/lib/gpa";
 import type { Course, Grade } from "@/lib/types";
 import { useMountLoad } from "@/lib/use-mount-load";
+
+/** Huruf mutu dari skor 0–4 (skala umum Indonesia). */
+function gradeLetter(score: number): string {
+  if (score >= 3.75) return "A";
+  if (score >= 3.5) return "AB";
+  if (score >= 2.75) return "B";
+  if (score >= 2.5) return "BC";
+  if (score >= 2.0) return "C";
+  if (score >= 1.0) return "D";
+  return "E";
+}
+
+/** Warna badge huruf mutu — mengikuti warna grade konsep. */
+function gradeColor(score: number): string {
+  if (score >= 3.75) return "hsl(150 55% 40%)";
+  if (score >= 3.5) return "hsl(212 70% 48%)";
+  if (score >= 2.75) return "hsl(32 85% 45%)";
+  if (score >= 2.5) return "hsl(262 60% 50%)";
+  if (score >= 2.0) return "hsl(20 75% 45%)";
+  if (score >= 1.0) return "hsl(0 65% 48%)";
+  return "hsl(0 70% 40%)";
+}
+
+/** Predikat kelulusan dari IPK. */
+function predikat(ipk: number | null): string {
+  if (ipk === null) return "Belum ada nilai";
+  if (ipk >= 3.51) return "Dengan Pujian";
+  if (ipk >= 2.76) return "Sangat Memuaskan";
+  if (ipk >= 2.0) return "Memuaskan";
+  return "Cukup";
+}
 
 function NilaiPageInner() {
   const { supabase, user, profile } = useApp();
@@ -115,6 +146,30 @@ function NilaiPageInner() {
     () => totalSksGraded(grades, coursesById),
     [grades, coursesById],
   );
+  // Total poin = Σ(nilai × SKS), untuk stat-row hero dan chart poin.
+  const totalPoints = useMemo(
+    () =>
+      grades.reduce(
+        (sum, g) => sum + g.score * (coursesById.get(g.course_id)?.sks ?? 0),
+        0,
+      ),
+    [grades, coursesById],
+  );
+  const maxPoints = useMemo(
+    () =>
+      Math.max(
+        0,
+        ...grades.map(
+          (g) => g.score * (coursesById.get(g.course_id)?.sks ?? 0),
+        ),
+      ),
+    [grades, coursesById],
+  );
+  // Animasi chart-row dari 0 saat mount.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const perSemester = useMemo(
     () => gpaBySemester(grades, coursesById),
     [grades, coursesById],
@@ -266,20 +321,21 @@ function NilaiPageInner() {
   if (error) {
     return (
       <div className="space-y-6">
-        <h1 className="font-serif text-2xl font-semibold tracking-tight">Nilai & IPK</h1>
+        <h1 className="m3-page-title">Nilai & IPK</h1>
         <ErrorBanner message={error} onRetry={handleRetry} />
       </div>
     );
   }
 
+  const ipkFrac = ipk === null ? 0 : Math.min(1, Math.max(0, ipk / 4));
+  const ringC = 452.4; // 2π × 72
+
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl font-semibold tracking-tight text-zinc-900 [text-wrap:balance] md:text-3xl dark:text-zinc-50">
-            Nilai & IPK
-          </h1>
-          <p className="mt-1 text-[15px] text-zinc-500 dark:text-zinc-400">
+          <h1 className="m3-page-title">Nilai & IPK</h1>
+          <p className="m3-page-sub">
             IP dihitung otomatis dengan bobot SKS: Σ(nilai × SKS) / Σ SKS.
           </p>
         </div>
@@ -307,8 +363,8 @@ function NilaiPageInner() {
       {/* m5: bila tidak ada MK yang bisa dinilai, jelaskan alasannya dan
           beri jalan keluar langsung dari halaman ini. */}
       {ungradedCourses.length === 0 && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-[15px] font-medium text-zinc-900 dark:text-zinc-50">
+        <div className="m3-card">
+          <p className="text-[15px] font-bold text-zinc-900 dark:text-zinc-50">
             {courses.length === 0
               ? "Kamu belum punya mata kuliah"
               : "Semua mata kuliah sudah punya nilai"}
@@ -330,55 +386,122 @@ function NilaiPageInner() {
         </div>
       )}
 
-      {/* Ringkasan IPK */}
-      <section
-        aria-label="Ringkasan IPK"
-        className="rounded-2xl border border-zinc-200 bg-white p-5 md:p-6 dark:border-zinc-800 dark:bg-zinc-900"
-      >
-        <div className="flex flex-wrap items-end gap-x-12 gap-y-4">
-          <div>
-            <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-              IPK
-            </p>
-            <p className="mt-1 text-5xl font-bold tracking-tight text-zinc-900 tabular-nums dark:text-zinc-50">
+      {/* Hero IPK konsep: ring 168px + stat-row. */}
+      <section aria-label="Ringkasan IPK" className="m3-card m3-ipk-hero">
+        <p className="ipk-label">Indeks Prestasi Kumulatif</p>
+        <div className="relative mx-auto mt-4 h-[168px] w-[168px]">
+          <svg
+            width="168"
+            height="168"
+            viewBox="0 0 168 168"
+            className="block"
+            role="img"
+            aria-label={`IPK ${ipk === null ? "belum ada" : formatScore(ipk)} dari 4,00`}
+          >
+            <circle
+              cx="84"
+              cy="84"
+              r="72"
+              fill="none"
+              strokeWidth="13"
+              className="stroke-zinc-200 dark:stroke-zinc-800"
+            />
+            <circle
+              cx="84"
+              cy="84"
+              r="72"
+              fill="none"
+              stroke="#1E66B8"
+              strokeWidth="13"
+              strokeLinecap="round"
+              strokeDasharray={ringC}
+              strokeDashoffset={ringC * (1 - ipkFrac)}
+              transform="rotate(-90 84 84)"
+              className="transition-all duration-1000"
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className="text-[2.15rem] leading-none font-extrabold tracking-tight text-zinc-900 tabular-nums dark:text-zinc-50">
               {ipk === null ? "—" : formatScore(ipk)}
-              <span className="ml-1 text-lg font-medium text-zinc-400">
-                / 4,00
-              </span>
-            </p>
-          </div>
-          <div>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Total SKS dinilai
-            </p>
-            <p className="mt-0.5 text-xl font-semibold text-zinc-900 tabular-nums dark:text-zinc-50">
-              {totalSks} SKS
-            </p>
-          </div>
-          <div>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Semester aktif
-            </p>
-            <p className="mt-0.5 text-xl font-semibold text-zinc-900 tabular-nums dark:text-zinc-50">
-              Semester {profile.active_semester}
-            </p>
+            </span>
+            <span className="mt-1 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+              dari 4,00
+            </span>
           </div>
         </div>
-        {perSemester.length > 0 && (
-          <div className="mt-6 border-t border-zinc-100 pt-5 dark:border-zinc-800">
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
-              Perkembangan IP per semester
-            </h2>
-            <div className="mt-3">
-              <GpaLineChart data={perSemester} />
-            </div>
+        <p className="mt-4">
+          <span className="m3-chip success">{predikat(ipk)}</span>
+        </p>
+        <div className="m3-stat-row">
+          <div className="m3-stat-cell">
+            <b>{totalSks}</b>
+            <span>Total SKS</span>
           </div>
-        )}
+          <div className="m3-stat-cell">
+            <b>{formatScore(totalPoints)}</b>
+            <span>Total poin</span>
+          </div>
+          <div className="m3-stat-cell">
+            <b>{grades.length}</b>
+            <span>Mata kuliah</span>
+          </div>
+        </div>
       </section>
+
+      {/* Perkembangan IP per semester */}
+      {perSemester.length > 0 && (
+        <section aria-label="Perkembangan IP per semester" className="m3-card">
+          <h2 className="text-[17px] font-bold text-zinc-900 dark:text-zinc-50">
+            Perkembangan IP per semester
+          </h2>
+          <div className="mt-3">
+            <GpaLineChart data={perSemester} />
+          </div>
+        </section>
+      )}
+
+      {/* Poin per mata kuliah: nilai × SKS, batang warna MK. */}
+      {grades.length > 0 && (
+        <section aria-label="Poin per mata kuliah">
+          <h2 className="m3-section-title">Poin per mata kuliah</h2>
+          <div className="m3-card">
+            {[...grades]
+              .sort(
+                (a, b) =>
+                  b.score * (coursesById.get(b.course_id)?.sks ?? 0) -
+                  a.score * (coursesById.get(a.course_id)?.sks ?? 0),
+              )
+              .map((g) => {
+                const course = coursesById.get(g.course_id);
+                const points =
+                  g.score * (course?.sks ?? 0);
+                const pct =
+                  maxPoints > 0 ? (points / maxPoints) * 100 : 0;
+                return (
+                  <div key={g.id} className="m3-chart-row">
+                    <span className="cl">
+                      {course?.name ?? "Mata kuliah dihapus"}
+                    </span>
+                    <span className="m3-bar-track" style={{ marginTop: 0 }}>
+                      <span
+                        className="m3-chart-fill"
+                        style={{
+                          width: mounted ? `${pct}%` : "0%",
+                          backgroundColor: course?.color ?? "#1E66B8",
+                        }}
+                      />
+                    </span>
+                    <span className="cv">{formatScore(points)}</span>
+                  </div>
+                );
+              })}
+          </div>
+        </section>
+      )}
 
       {/* Nilai per semester */}
       {gradesBySemester.length === 0 ? (
-        <div className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="m3-card">
           <EmptyState
             icon={<Icon name="chart" className="h-6 w-6" />}
             title="Belum ada nilai"
@@ -397,113 +520,91 @@ function NilaiPageInner() {
             <section
               key={semester}
               aria-label={`Nilai Semester ${semester}`}
-              className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
+                <h2 className="m3-section-title">
                   Semester {semester}
                   {semester === profile.active_semester && (
-                    <span className="ml-2 text-sm font-normal text-zinc-500 dark:text-zinc-400">
+                    <span className="ml-2 text-sm font-medium text-zinc-500 dark:text-zinc-400">
                       (aktif)
                     </span>
                   )}
                 </h2>
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">
                   IP{" "}
-                  <span className="text-base font-semibold text-zinc-900 tabular-nums dark:text-zinc-50">
+                  <span className="text-base font-bold text-zinc-900 tabular-nums dark:text-zinc-50">
                     {ip ? formatScore(ip.ip) : "—"}
                   </span>{" "}
                   · {ip?.sks ?? 0} SKS
                 </p>
               </div>
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-0 text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-zinc-200 text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-                      <th scope="col" className="py-2 pr-3 font-medium">
-                        Mata kuliah
-                      </th>
-                      <th
-                        scope="col"
-                        className="w-14 py-2 pr-3 text-right font-medium"
+              <div className="m3-card mt-2" style={{ padding: 8 }}>
+                {list.map((g) => {
+                  const course = coursesById.get(g.course_id);
+                  const highlighted = g.id === highlightGradeId;
+                  const points =
+                    g.score * (course?.sks ?? 0);
+                  return (
+                    <div
+                      key={g.id}
+                      id={`nilai-${g.id}`}
+                      className={`m3-grade-row scroll-mt-24 ${
+                        highlighted ? "bg-blue-50 dark:bg-blue-500/10" : ""
+                      }`}
+                    >
+                      <span
+                        className="m3-course-ic"
+                        style={
+                          {
+                            "--cc": course?.color ?? "#1E66B8",
+                          } as CSSProperties
+                        }
                       >
-                        SKS
-                      </th>
-                      <th
-                        scope="col"
-                        className="w-20 py-2 pr-3 text-right font-medium"
+                        <Icon name="book" className="h-5 w-5" />
+                      </span>
+                      <span className="gt">
+                        <b>{course?.name ?? "Mata kuliah dihapus"}</b>
+                        <span>
+                          {[course?.code, course ? `${course.sks} SKS` : null]
+                            .filter(Boolean)
+                            .join(" • ") || "—"}
+                        </span>
+                      </span>
+                      <span
+                        className="m3-grade-badge"
+                        style={
+                          {
+                            "--gc": gradeColor(g.score),
+                          } as CSSProperties
+                        }
                       >
-                        Nilai
-                      </th>
-                      <th scope="col" className="w-24 py-2">
-                        <span className="sr-only">Aksi</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                    {list.map((g) => {
-                      const course = coursesById.get(g.course_id);
-                      const highlighted = g.id === highlightGradeId;
-                      return (
-                        <tr
-                          key={g.id}
-                          id={`nilai-${g.id}`}
-                          className={
-                            highlighted
-                              ? "bg-blue-50 dark:bg-blue-500/10"
-                              : undefined
-                          }
+                        {gradeLetter(g.score)}
+                      </span>
+                      <span className="gp">
+                        <b>{formatScore(g.score)}</b>
+                        <span>{formatScore(points)} poin</span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(g)}
+                          aria-label={`Ubah nilai ${course?.name ?? ""}`}
+                          className="flex h-[42px] w-[42px] items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-200 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                         >
-                          <td className="py-3 pr-3">
-                            <span className="flex items-center gap-2">
-                              <span
-                                className="h-2 w-2 shrink-0 rounded-full"
-                                style={{
-                                  backgroundColor: course?.color ?? "#1E66B8",
-                                }}
-                                aria-hidden="true"
-                              />
-                              <span className="font-medium text-zinc-900 [text-wrap:pretty] dark:text-zinc-50">
-                                {course?.name ?? "Mata kuliah dihapus"}
-                              </span>
-                            </span>
-                            {course?.code && (
-                              <span className="ml-4 block text-xs text-zinc-400">
-                                {course.code}
-                              </span>
-                            )}
-                          </td>
-                          <td className="py-3 pr-3 text-right text-zinc-600 tabular-nums dark:text-zinc-400">
-                            {course?.sks ?? "—"}
-                          </td>
-                          <td className="py-3 pr-3 text-right font-semibold text-zinc-900 tabular-nums dark:text-zinc-50">
-                            {formatScore(g.score)}
-                          </td>
-                          <td className="py-3">
-                            <span className="flex justify-end gap-1">
-                              <button
-                                type="button"
-                                onClick={() => openEdit(g)}
-                                aria-label={`Ubah nilai ${course?.name ?? ""}`}
-                                className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                              >
-                                <Icon name="pencil" className="h-4 w-4" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setDeleting(g)}
-                                aria-label={`Hapus nilai ${course?.name ?? ""}`}
-                                className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
-                              >
-                                <Icon name="trash" className="h-4 w-4" />
-                              </button>
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                          <Icon name="pencil" className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleting(g)}
+                          aria-label={`Hapus nilai ${course?.name ?? ""}`}
+                          className="flex h-[42px] w-[42px] items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                        >
+                          <Icon name="trash" className="h-4 w-4" />
+                        </button>
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </section>
           );

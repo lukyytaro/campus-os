@@ -1,12 +1,11 @@
 "use client";
 
-import { Suspense, useMemo, useRef, useState, type FormEvent } from "react";
+import { Suspense, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "@/components/AppShell";
 import { CoursePicker } from "@/components/CoursePicker";
 import { Icon } from "@/components/icons";
 import {
-  Badge,
   Button,
   ConfirmDialog,
   EmptyState,
@@ -301,7 +300,7 @@ function NotesPageInner() {
   if (error) {
     return (
       <div className="space-y-6">
-        <h1 className="font-serif text-2xl font-semibold tracking-tight">Catatan Materi</h1>
+        <h1 className="m3-page-title">Catatan Materi</h1>
         <ErrorBanner message={error} onRetry={handleRetry} />
       </div>
     );
@@ -311,12 +310,8 @@ function NotesPageInner() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl font-semibold tracking-tight text-zinc-900 [text-wrap:balance] md:text-3xl dark:text-zinc-50">
-            Catatan Materi
-          </h1>
-          <p className="mt-1 text-[15px] text-zinc-500 dark:text-zinc-400">
-            {notes.length} catatan tersimpan
-          </p>
+          <h1 className="m3-page-title">Catatan Materi</h1>
+          <p className="m3-page-sub">{notes.length} catatan tersimpan</p>
         </div>
         <Button onClick={() => openEditor(null)}>
           <Icon name="plus" className="h-4 w-4" /> Tambah catatan
@@ -363,7 +358,7 @@ function NotesPageInner() {
       </div>
 
       {visibleNotes.length === 0 ? (
-        <div className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="m3-card">
           <EmptyState
             icon={<Icon name="notes" className="h-6 w-6" />}
             title={
@@ -396,64 +391,69 @@ function NotesPageInner() {
           />
         </div>
       ) : (
-        <ul className="space-y-3">
+        <div className="m3-notes-grid">
           {visibleNotes.map((n) => {
             const course = n.course_id ? coursesById.get(n.course_id) : undefined;
             const excerpt = n.content.replace(/\s+/g, " ").trim();
             return (
-              <li
+              <article
                 key={n.id}
-                className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 dark:border-zinc-800 dark:bg-zinc-900"
+                className="m3-note-card"
+                style={
+                  {
+                    "--nc": course?.color ?? "#1E66B8",
+                  } as CSSProperties
+                }
               >
-                <div className="flex items-start gap-3">
-                  <button
-                    type="button"
-                    onClick={() => openEditor(n)}
-                    className="min-w-0 flex-1 text-left"
-                  >
-                    <span className="block text-[15px] font-medium text-zinc-900 [text-wrap:pretty] hover:text-blue-700 dark:text-zinc-50 dark:hover:text-blue-400">
-                      {n.title}
-                    </span>
-                    {excerpt && (
-                      <span className="mt-1 line-clamp-2 block text-sm leading-relaxed text-zinc-500 [text-wrap:pretty] dark:text-zinc-400">
-                        {excerpt}
-                      </span>
+                <button
+                  type="button"
+                  onClick={() => openEditor(n)}
+                  className="min-w-0 flex-1 pr-12 text-left"
+                >
+                  <h2 className="line-clamp-2 text-[15px] leading-snug font-bold text-zinc-900 [text-wrap:pretty] dark:text-zinc-50">
+                    {n.title}
+                  </h2>
+                  {excerpt && (
+                    <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-zinc-600 [text-wrap:pretty] dark:text-zinc-400">
+                      {excerpt}
+                    </p>
+                  )}
+                  <p className="mt-auto flex flex-wrap items-center gap-x-1.5 pt-3 text-[13px] text-zinc-500 dark:text-zinc-400">
+                    {course && (
+                      <>
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: course.color }}
+                          aria-hidden="true"
+                        />
+                        <span className="font-medium">{course.name}</span>
+                        <span className="m3-dot-sep" aria-hidden="true" />
+                      </>
                     )}
-                    <span className="mt-2 flex flex-wrap items-center gap-2">
-                      {course && (
-                        <span className="inline-flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ backgroundColor: course.color }}
-                            aria-hidden="true"
-                          />
-                          {course.name}
-                        </span>
-                      )}
-                      <span className="text-sm text-zinc-400 dark:text-zinc-500">
-                        Diperbarui {formatDate(n.updated_at)}
-                      </span>
-                      {n.attachment_name && (
-                        <Badge tone="blue">
+                    <span>Diperbarui {formatDate(n.updated_at)}</span>
+                    {n.attachment_name && (
+                      <>
+                        <span className="m3-dot-sep" aria-hidden="true" />
+                        <span className="inline-flex items-center gap-1">
                           <Icon name="paperclip" className="h-3.5 w-3.5" />
                           {n.attachment_name}
-                        </Badge>
-                      )}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleting(n)}
-                    aria-label={`Hapus ${n.title}`}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
-                  >
-                    <Icon name="trash" className="h-4 w-4" />
-                  </button>
-                </div>
-              </li>
+                        </span>
+                      </>
+                    )}
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleting(n)}
+                  aria-label={`Hapus ${n.title}`}
+                  className="absolute top-3 right-3 flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                >
+                  <Icon name="trash" className="h-4 w-4" />
+                </button>
+              </article>
             );
           })}
-        </ul>
+        </div>
       )}
 
       {/* Editor catatan */}

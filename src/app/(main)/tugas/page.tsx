@@ -6,7 +6,6 @@ import { useApp } from "@/components/AppShell";
 import { CoursePicker } from "@/components/CoursePicker";
 import { Icon } from "@/components/icons";
 import {
-  Badge,
   Button,
   ConfirmDialog,
   EmptyState,
@@ -41,18 +40,6 @@ import { useMountLoad } from "@/lib/use-mount-load";
 
 type SortKey = "due-asc" | "due-desc" | "priority" | "title";
 
-const PRIORITY_TONE: Record<TaskPriority, "red" | "amber" | "zinc"> = {
-  tinggi: "red",
-  sedang: "amber",
-  rendah: "zinc",
-};
-
-const STATUS_TONE: Record<TaskStatus, "zinc" | "blue" | "green"> = {
-  belum: "zinc",
-  proses: "blue",
-  selesai: "green",
-};
-
 const PRIORITY_RANK: Record<TaskPriority, number> = {
   tinggi: 0,
   sedang: 1,
@@ -85,7 +72,7 @@ const EMPTY_FORM: FormState = {
 };
 
 function TasksPageInner() {
-  const { supabase, user } = useApp();
+  const { supabase, user, profile } = useApp();
   const toast = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -161,7 +148,11 @@ function TasksPageInner() {
   const visibleTasks = useMemo(() => {
     let list = [...tasks];
     if (statusFilter !== "semua") {
-      list = list.filter((t) => t.status === statusFilter);
+      // Chip "Belum selesai" mencakup belum + proses.
+      list =
+        statusFilter === "belum"
+          ? list.filter((t) => t.status !== "selesai")
+          : list.filter((t) => t.status === statusFilter);
     }
     if (priorityFilter !== "semua") {
       list = list.filter((t) => t.priority === priorityFilter);
@@ -347,22 +338,24 @@ function TasksPageInner() {
   if (error) {
     return (
       <div className="space-y-6">
-        <h1 className="font-serif text-2xl font-semibold tracking-tight">Tugas & Deadline</h1>
+        <h1 className="m3-page-title">Tugas & Deadline</h1>
         <ErrorBanner message={error} onRetry={handleRetry} />
       </div>
     );
   }
 
+  const doneCount = tasks.filter((t) => t.status === "selesai").length;
+  const taskPct =
+    tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100);
+
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl font-semibold tracking-tight text-zinc-900 [text-wrap:balance] md:text-3xl dark:text-zinc-50">
-            Tugas & Deadline
-          </h1>
-          <p className="mt-1 text-[15px] text-zinc-500 dark:text-zinc-400">
+          <h1 className="m3-page-title">Tugas & Deadline</h1>
+          <p className="m3-page-sub">
             {tasks.filter((t) => t.status !== "selesai").length} tugas aktif ·{" "}
-            {tasks.filter((t) => t.status === "selesai").length} selesai
+            {doneCount} selesai
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -386,14 +379,65 @@ function TasksPageInner() {
         </div>
       </header>
 
+      {/* Kartu progres konsep. */}
+      <section aria-label="Progres tugas" className="m3-progress-card">
+        <p className="plabel">Progres tugas semester {profile.active_semester}</p>
+        <p className="pnum">
+          {taskPct}%
+          <span>
+            {doneCount} dari {tasks.length} tugas selesai
+          </span>
+        </p>
+        <div
+          className="m3-bar-track"
+          role="progressbar"
+          aria-valuenow={taskPct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Persentase tugas selesai"
+        >
+          <div className="m3-bar-fill" style={{ width: `${taskPct}%` }} />
+        </div>
+      </section>
+
+      {/* Filter-chip status konsep. */}
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label="Filter status tugas"
+      >
+        {(
+          [
+            { id: "semua", label: "Semua" },
+            { id: "belum", label: "Belum selesai" },
+            { id: "selesai", label: "Selesai" },
+          ] as const
+        ).map((opt) => (
+          <button
+            key={opt.id}
+            type="button"
+            onClick={() => setStatusFilter(opt.id)}
+            aria-pressed={statusFilter === opt.id}
+            className={`m3-filter-chip ripple${
+              statusFilter === opt.id ? " selected" : ""
+            }`}
+          >
+            {statusFilter === opt.id && (
+              <Icon name="check" className="h-3.5 w-3.5" strokeWidth={3} />
+            )}
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
       {/* Filter & sortir */}
-      <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="m3-card">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowFilters((v) => !v)}
             aria-expanded={showFilters}
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-zinc-300 px-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            className="inline-flex h-[42px] items-center gap-2 rounded-full bg-blue-100 px-4 text-sm font-semibold text-blue-800 transition-colors hover:bg-blue-200 dark:bg-blue-500/15 dark:text-blue-200 dark:hover:bg-blue-500/25"
           >
             <Icon name="settings" className="h-4 w-4" />
             Filter
@@ -507,7 +551,7 @@ function TasksPageInner() {
 
       {/* Daftar tugas */}
       {visibleTasks.length === 0 ? (
-        <div className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="m3-card">
           <EmptyState
             icon={<Icon name="tasks" className="h-6 w-6" />}
             title={
@@ -534,108 +578,114 @@ function TasksPageInner() {
           />
         </div>
       ) : (
-        <ul className="space-y-3">
+        <div className="m3-sched-card">
           {visibleTasks.map((t) => {
             const overdue = t.status !== "selesai" && isOverdue(t.due_date);
             const course = t.course_id
               ? coursesById.get(t.course_id)
               : undefined;
+            const isDone = t.status === "selesai";
             return (
-              <li
+              <div
                 key={t.id}
-                className={`rounded-2xl border p-4 sm:p-5 ${
-                  t.status === "selesai"
-                    ? "border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/60"
-                    : "border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
-                }`}
+                className={`m3-task-row${isDone ? " done" : ""}`}
               >
-                <div className="flex items-start gap-3">
-                  <button
-                    type="button"
-                    onClick={() => cycleStatus(t)}
-                    aria-label={`Ubah status tugas: ${t.title} (saat ini ${STATUS_LABEL[t.status]})`}
-                    title={`Status: ${STATUS_LABEL[t.status]} — klik untuk mengubah`}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
-                  >
-                    <span
-                      className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors ${
-                        t.status === "selesai"
-                          ? "border-blue-600 bg-blue-600 text-white"
-                          : t.status === "proses"
-                            ? "border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-500/10"
-                            : "border-zinc-300 hover:border-blue-600 hover:bg-blue-50 dark:border-zinc-600 dark:hover:border-blue-500 dark:hover:bg-blue-500/10"
-                      }`}
-                    >
-                      {t.status === "selesai" ? (
-                        <Icon name="check" className="h-3.5 w-3.5" strokeWidth={3} />
-                      ) : t.status === "proses" ? (
-                        <span className="h-2 w-2 rounded-full bg-blue-600" />
-                      ) : (
-                        <span className="sr-only">Belum dikerjakan</span>
-                      )}
-                    </span>
-                  </button>
-                  <div className="min-w-0 flex-1">
-                    <p
-                      className={`text-[15px] font-medium [text-wrap:pretty] ${
-                        t.status === "selesai"
-                          ? "text-zinc-500 line-through dark:text-zinc-400"
-                          : "text-zinc-900 dark:text-zinc-50"
-                      }`}
-                    >
-                      {t.title}
+                <button
+                  type="button"
+                  onClick={() => cycleStatus(t)}
+                  aria-label={`Ubah status tugas: ${t.title} (saat ini ${STATUS_LABEL[t.status]})`}
+                  title={`Status: ${STATUS_LABEL[t.status]} — klik untuk mengubah`}
+                  className={`m3-cbx shrink-0${
+                    t.status === "proses" ? " half" : ""
+                  }`}
+                >
+                  {isDone && (
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M4 12.5l5 5L20 6.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                  {t.status === "proses" && (
+                    <span className="h-2 w-2 rounded-full bg-current" />
+                  )}
+                  <span className="sr-only">
+                    {STATUS_LABEL[t.status]}
+                  </span>
+                </button>
+                <div className="min-w-0 flex-1">
+                  <p className="m3-task-title">{t.title}</p>
+                  {t.description && (
+                    <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-zinc-500 [text-wrap:pretty] dark:text-zinc-400">
+                      {t.description}
                     </p>
-                    {t.description && (
-                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-zinc-500 [text-wrap:pretty] dark:text-zinc-400">
-                        {t.description}
-                      </p>
+                  )}
+                  <div className="m3-task-meta">
+                    <span className={`m3-chip${overdue ? " error" : ""}`}>
+                      <Icon name="clock" className="h-3.5 w-3.5" />
+                      {dueLabel(t.due_date)} · {formatDate(t.due_date)}
+                    </span>
+                    <span
+                      className={`m3-chip${
+                        t.priority === "tinggi"
+                          ? " error"
+                          : t.priority === "sedang"
+                            ? " amber"
+                            : ""
+                      }`}
+                    >
+                      {PRIORITY_LABEL[t.priority]}
+                    </span>
+                    <span
+                      className={`m3-chip${
+                        isDone
+                          ? " success"
+                          : t.status === "proses"
+                            ? " primary"
+                            : ""
+                      }`}
+                    >
+                      {STATUS_LABEL[t.status]}
+                    </span>
+                    {course && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: course.color }}
+                          aria-hidden="true"
+                        />
+                        {course.name}
+                      </span>
                     )}
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <Badge tone={overdue ? "red" : "zinc"}>
-                        <Icon name="clock" className="h-3.5 w-3.5" />
-                        {dueLabel(t.due_date)} · {formatDate(t.due_date)}
-                      </Badge>
-                      <Badge tone={PRIORITY_TONE[t.priority]}>
-                        {PRIORITY_LABEL[t.priority]}
-                      </Badge>
-                      <Badge tone={STATUS_TONE[t.status]}>
-                        {STATUS_LABEL[t.status]}
-                      </Badge>
-                      {course && (
-                        <span className="inline-flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ backgroundColor: course.color }}
-                            aria-hidden="true"
-                          />
-                          {course.name}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(t)}
-                      aria-label={`Ubah ${t.title}`}
-                      className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                    >
-                      <Icon name="pencil" className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleting(t)}
-                      aria-label={`Hapus ${t.title}`}
-                      className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
-                    >
-                      <Icon name="trash" className="h-4 w-4" />
-                    </button>
                   </div>
                 </div>
-              </li>
+                <span className="flex shrink-0 items-center gap-1 self-start">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(t)}
+                    aria-label={`Ubah ${t.title}`}
+                    className="flex h-[42px] w-[42px] items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-200 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                  >
+                    <Icon name="pencil" className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleting(t)}
+                    aria-label={`Hapus ${t.title}`}
+                    className="flex h-[42px] w-[42px] items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                  >
+                    <Icon name="trash" className="h-4 w-4" />
+                  </button>
+                </span>
+              </div>
             );
           })}
-        </ul>
+        </div>
       )}
 
       {/* Modal tambah/ubah tugas */}

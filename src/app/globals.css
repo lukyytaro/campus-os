@@ -393,3 +393,1075 @@ img {
     scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Material You — kelas komponen persis konsep ruang (v1.6).           */
+/* Sumber: ~/workspace/ts-spaces/campusos-material-you-concept/        */
+/* index.html. Token warna memakai variabel @theme di atas (zinc-* =   */
+/* netral M3, blue-* = primary, gold-* = tertiary ungu).              */
+/* ------------------------------------------------------------------ */
+
+/* Kartu umum konsep: surface-low, radius 28px, padding 22px. */
+.m3-card {
+  background: var(--color-zinc-100);
+  border-radius: 28px;
+  padding: 22px;
+  box-shadow: inset 0 0 0 1px var(--color-zinc-300);
+}
+.dark .m3-card {
+  background: var(--color-zinc-900);
+  box-shadow: inset 0 0 0 1px var(--color-zinc-800);
+}
+
+/* Kepala kartu: ikon 38px + judul 1.06rem/700 + panah tautan. */
+.m3-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.m3-card-head h3 {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  flex: 1;
+  min-width: 0;
+}
+.m3-head-ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--color-blue-100);
+  color: var(--color-blue-800);
+}
+.dark .m3-head-ic {
+  background: rgb(59 130 246 / 0.2);
+  color: var(--color-blue-300);
+}
+.m3-head-ic svg {
+  width: 21px;
+  height: 21px;
+}
+.m3-link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-blue-600);
+  font-weight: 600;
+  font-size: 0.88rem;
+  min-height: 36px;
+  padding: 0 6px;
+  border-radius: 10px;
+  flex: none;
+}
+.dark .m3-link-arrow {
+  color: var(--color-blue-400);
+}
+.m3-link-arrow svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.25s ease-out;
+}
+.m3-link-arrow:hover svg {
+  transform: translateX(3px);
+}
+
+/* Judul halaman (pengganti font-serif 2xl/3xl). */
+.m3-page-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+@media (min-width: 768px) {
+  .m3-page-title {
+    font-size: 2rem;
+  }
+}
+.m3-page-sub {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--color-zinc-500);
+}
+.m3-section-title {
+  font-size: 1.28rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 22px 2px 14px;
+}
+.m3-section-title:first-child {
+  margin-top: 8px;
+}
+
+/* Chip konsep: tinggi 32px, radius 999px, semibold. */
+.m3-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--color-zinc-200);
+  color: var(--color-zinc-600);
+}
+.dark .m3-chip {
+  background: var(--color-zinc-800);
+  color: var(--color-zinc-300);
+}
+.m3-chip.primary {
+  background: var(--color-blue-50);
+  color: var(--color-blue-800);
+}
+.dark .m3-chip.primary {
+  background: rgb(59 130 246 / 0.2);
+  color: var(--color-blue-300);
+}
+.m3-chip.tertiary {
+  background: var(--color-gold-100);
+  color: var(--color-gold-700);
+}
+.dark .m3-chip.tertiary {
+  background: rgb(166 110 217 / 0.25);
+  color: var(--color-gold-300);
+}
+.m3-chip.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.dark .m3-chip.error {
+  background: rgb(239 68 68 / 0.15);
+  color: #fca5a5;
+}
+.m3-chip.success {
+  background: #d1fae5;
+  color: #065f46;
+}
+.dark .m3-chip.success {
+  background: rgb(16 185 129 / 0.15);
+  color: #6ee7b7;
+}
+.m3-chip.amber {
+  background: #fef3c7;
+  color: #92400e;
+}
+.dark .m3-chip.amber {
+  background: rgb(245 158 11 / 0.15);
+  color: #fcd34d;
+}
+.m3-chip svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Filter chip konsep: 38px, radius 12px; terpilih jadi pil 999px. */
+.m3-filter-chip {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 12px;
+  flex: none;
+  border: 1px solid var(--color-zinc-300);
+  color: var(--color-zinc-600);
+  font-weight: 600;
+  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.3s ease-out;
+  background: transparent;
+}
+.dark .m3-filter-chip {
+  border-color: var(--color-zinc-700);
+  color: var(--color-zinc-300);
+}
+.m3-filter-chip svg {
+  width: 18px;
+  height: 18px;
+  opacity: 0;
+  width: 0;
+  transition: all 0.3s ease-out;
+  flex: none;
+}
+.m3-filter-chip.selected {
+  background: var(--color-blue-100);
+  color: var(--color-blue-800);
+  border-color: transparent;
+  border-radius: 999px;
+}
+.dark .m3-filter-chip.selected {
+  background: rgb(59 130 246 / 0.2);
+  color: var(--color-blue-300);
+}
+.m3-filter-chip.selected svg {
+  opacity: 1;
+  width: 18px;
+}
+.m3-filter-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Sapaan beranda konsep. */
+.m3-greet {
+  padding: 14px 2px 20px;
+}
+.m3-greet .salam {
+  color: var(--color-zinc-500);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.m3-greet h1 {
+  font-size: clamp(1.9rem, 6vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin: 4px 0 12px;
+}
+.m3-greet .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Banner kelas berikutnya: tertiary-container, radius 24px. */
+.m3-next-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  background: var(--color-gold-100);
+  color: var(--color-gold-700);
+  border-radius: 24px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  transition: transform 0.2s ease-out;
+}
+.dark .m3-next-banner {
+  background: rgb(166 110 217 / 0.25);
+  color: var(--color-gold-300);
+}
+.m3-next-banner:active {
+  transform: scale(0.98);
+}
+.m3-nb-ic {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: rgb(58 24 89 / 0.14);
+}
+.dark .m3-nb-ic {
+  background: rgb(255 255 255 / 0.14);
+}
+.m3-nb-txt {
+  flex: 1;
+  min-width: 0;
+}
+.m3-nb-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.m3-nb-main {
+  display: block;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-top: 2px;
+}
+.m3-nb-sub {
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.85;
+  margin-top: 1px;
+}
+
+/* Kartu progres (tugas/matkul): secondary-container, radius 28px. */
+.m3-progress-card {
+  background: var(--color-blue-100);
+  color: var(--color-blue-800);
+  border-radius: 28px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+.dark .m3-progress-card {
+  background: rgb(59 130 246 / 0.15);
+  color: var(--color-blue-200);
+}
+.m3-progress-card .pnum {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.m3-progress-card .pnum span {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-left: 8px;
+  opacity: 0.85;
+}
+.m3-progress-card .psub {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  opacity: 0.85;
+}
+.m3-progress-card .plabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.m3-bar-track {
+  height: 12px;
+  border-radius: 99px;
+  background: rgb(12 53 100 / 0.15);
+  overflow: hidden;
+  margin-top: 14px;
+}
+.dark .m3-bar-track {
+  background: rgb(255 255 255 / 0.15);
+}
+.m3-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: currentColor;
+  transition: width 0.8s var(--ease-spring);
+}
+
+/* Baris kelas konsep: jam rata kanan, rail 5px, info, chip. */
+.m3-class-row {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+  width: 100%;
+  text-align: left;
+  padding: 12px 10px;
+  border-radius: 20px;
+  transition: background-color 0.25s;
+}
+.m3-class-row:hover {
+  background: var(--color-zinc-200);
+}
+.dark .m3-class-row:hover {
+  background: var(--color-zinc-800);
+}
+.m3-class-time {
+  width: 52px;
+  flex: none;
+  text-align: right;
+  padding-top: 2px;
+}
+.m3-class-time b {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.m3-class-time span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--color-zinc-500);
+  font-variant-numeric: tabular-nums;
+}
+.m3-class-rail {
+  width: 5px;
+  border-radius: 99px;
+  flex: none;
+}
+.m3-class-info {
+  flex: 1;
+  min-width: 0;
+  padding: 1px 0;
+}
+.m3-class-info b {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.m3-class-info span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.83rem;
+  color: var(--color-zinc-500);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Baris tugas konsep: checkbox 27px + coretan animasi. */
+.m3-task-row {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  padding: 14px 12px;
+  border-radius: 22px;
+  transition:
+    background-color 0.25s,
+    opacity 0.4s,
+    transform 0.4s var(--ease-emph);
+}
+.m3-task-row:hover {
+  background: var(--color-zinc-200);
+}
+.dark .m3-task-row:hover {
+  background: var(--color-zinc-800);
+}
+.m3-cbx {
+  width: 27px;
+  height: 27px;
+  border-radius: 9px;
+  flex: none;
+  margin-top: 1px;
+  border: 2px solid var(--color-zinc-400);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  transition: all 0.3s var(--ease-spring);
+  background: transparent;
+}
+.m3-cbx svg {
+  width: 16px;
+  height: 16px;
+}
+.m3-cbx svg path {
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+  transition: stroke-dashoffset 0.35s ease-out 0.05s;
+}
+.m3-task-row.done .m3-cbx {
+  background: var(--color-blue-600);
+  border-color: var(--color-blue-600);
+  transform: scale(1.06);
+}
+.dark .m3-task-row.done .m3-cbx {
+  background: var(--color-blue-400);
+  border-color: var(--color-blue-400);
+}
+.m3-task-row.done .m3-cbx svg path {
+  stroke-dashoffset: 0;
+}
+.m3-cbx.half {
+  border-color: var(--color-blue-600);
+}
+.dark .m3-cbx.half {
+  border-color: var(--color-blue-400);
+}
+.m3-task-title {
+  display: block;
+  font-size: 0.97rem;
+  font-weight: 600;
+  line-height: 1.35;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+.m3-task-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 55%;
+  height: 2px;
+  width: 100%;
+  background: var(--color-zinc-500);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease-out;
+}
+.m3-task-row.done .m3-task-title {
+  color: var(--color-zinc-500);
+}
+.m3-task-row.done .m3-task-title::after {
+  transform: scaleX(1);
+}
+.m3-task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.m3-task-meta .m3-chip {
+  min-height: 27px;
+  padding: 0 10px;
+  font-size: 0.74rem;
+}
+.m3-dot-sep {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  display: inline-block;
+  flex: none;
+}
+
+/* Kartu jadwal: surface-low, radius 26px, padding 8px. */
+.m3-sched-card {
+  background: var(--color-zinc-100);
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 1px var(--color-zinc-300);
+  padding: 8px;
+}
+.dark .m3-sched-card {
+  background: var(--color-zinc-900);
+  box-shadow: inset 0 0 0 1px var(--color-zinc-800);
+}
+
+/* Chip hari konsep: 56px; terpilih jadi pil primary penuh. */
+.m3-day-chip {
+  min-height: 56px;
+  min-width: 52px;
+  padding: 7px 10px;
+  border-radius: 18px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  background: var(--color-zinc-100);
+  box-shadow: inset 0 0 0 1px var(--color-zinc-300);
+  color: var(--color-zinc-500);
+  transition: all 0.35s ease-out;
+}
+.dark .m3-day-chip {
+  background: var(--color-zinc-900);
+  box-shadow: inset 0 0 0 1px var(--color-zinc-800);
+  color: var(--color-zinc-400);
+}
+.m3-day-chip small {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.m3-day-chip b {
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+.m3-day-chip.selected {
+  background: var(--color-blue-600);
+  color: #fff;
+  box-shadow:
+    0 1px 2px rgb(20 40 60 / 0.08),
+    0 4px 16px rgb(20 40 60 / 0.07);
+  border-radius: 999px;
+  transform: translateY(-2px);
+}
+.dark .m3-day-chip.selected {
+  background: var(--color-blue-300);
+  color: #0a2547;
+}
+.m3-day-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+/* Kartu catatan konsep: tinted per warna matkul, radius 26px. */
+.m3-notes-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 620px) {
+  .m3-notes-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1000px) {
+  .m3-notes-grid {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+.m3-note-card {
+  border-radius: 26px;
+  padding: 19px;
+  text-align: left;
+  width: 100%;
+  background: color-mix(in srgb, var(--nc, #1e66b8) 15%, var(--color-zinc-100));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--nc, #1e66b8) 22%, transparent);
+  transition:
+    transform 0.25s ease-out,
+    box-shadow 0.25s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 132px;
+  position: relative;
+}
+.dark .m3-note-card {
+  background: color-mix(in srgb, var(--nc, #1e66b8) 15%, var(--color-zinc-900));
+}
+.m3-note-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 1px 2px rgb(20 40 60 / 0.08),
+    0 4px 16px rgb(20 40 60 / 0.07);
+}
+.m3-note-card .nt {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.m3-note-card .nb {
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: var(--color-zinc-500);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.m3-note-card .nf {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-zinc-500);
+}
+
+/* Baris nilai/matkul konsep: ikon 48px + badge huruf 48px. */
+.m3-grade-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 10px;
+  border-radius: 20px;
+  transition: background-color 0.25s;
+  width: 100%;
+  text-align: left;
+}
+.m3-grade-row:hover {
+  background: var(--color-zinc-200);
+}
+.dark .m3-grade-row:hover {
+  background: var(--color-zinc-800);
+}
+.m3-course-ic {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--cc, #1e66b8) 17%, var(--color-zinc-100));
+  color: var(--cc, #1e66b8);
+}
+.dark .m3-course-ic {
+  background: color-mix(in srgb, var(--cc, #1e66b8) 17%, var(--color-zinc-900));
+  color: color-mix(in srgb, var(--cc, #1e66b8) 55%, #fff);
+}
+.m3-course-ic svg {
+  width: 24px;
+  height: 24px;
+}
+.m3-grade-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1.02rem;
+  background: color-mix(in srgb, var(--gc, #1e66b8) 18%, var(--color-zinc-100));
+  color: color-mix(in srgb, var(--gc, #1e66b8) 72%, #141c24);
+}
+.dark .m3-grade-badge {
+  background: color-mix(in srgb, var(--gc, #1e66b8) 18%, var(--color-zinc-900));
+  color: color-mix(in srgb, var(--gc, #1e66b8) 72%, #f4f7fa);
+}
+.m3-grade-row .gt {
+  flex: 1;
+  min-width: 0;
+}
+.m3-grade-row .gt b {
+  display: block;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.m3-grade-row .gt span {
+  display: block;
+  font-size: 0.83rem;
+  color: var(--color-zinc-500);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.m3-grade-row .gp {
+  text-align: right;
+  flex: none;
+}
+.m3-grade-row .gp b {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.m3-grade-row .gp span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--color-zinc-500);
+  font-weight: 600;
+}
+
+/* Hero IPK halaman Nilai + stat-row konsep. */
+.m3-ipk-hero {
+  text-align: center;
+  padding: 30px 22px 26px;
+}
+.m3-ipk-hero .ipk-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+.m3-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 18px;
+}
+.m3-stat-cell {
+  background: var(--color-zinc-200);
+  border-radius: 20px;
+  padding: 13px 8px;
+}
+.dark .m3-stat-cell {
+  background: var(--color-zinc-800);
+}
+.m3-stat-cell b {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.m3-stat-cell span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-zinc-500);
+}
+
+/* Baris grafik poin per matkul konsep. */
+.m3-chart-row {
+  display: grid;
+  grid-template-columns: 108px 1fr 40px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.m3-chart-row .cl {
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.m3-chart-row .cv {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.m3-chart-track {
+  height: 16px;
+  border-radius: 99px;
+  background: var(--color-zinc-200);
+  overflow: hidden;
+}
+.dark .m3-chart-track {
+  background: var(--color-zinc-800);
+}
+.m3-chart-fill {
+  height: 100%;
+  border-radius: 99px;
+  width: 0;
+  transition: width 1.1s ease-out;
+}
+
+/* Target belajar konsep: angka besar + wavebar + week-bars. */
+.m3-target-big {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.m3-target-big b {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.m3-target-big span {
+  color: var(--color-zinc-500);
+  font-weight: 500;
+}
+.m3-wavebar {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-zinc-200);
+  overflow: hidden;
+  margin: 12px 0 18px;
+}
+.dark .m3-wavebar {
+  background: var(--color-zinc-800);
+}
+.m3-wave-fill {
+  height: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+  transition: width 1.2s ease-out;
+  color: var(--color-blue-600);
+}
+.dark .m3-wave-fill {
+  color: var(--color-blue-400);
+}
+.m3-wave-fill svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 220px;
+  animation: waveSlide 1.1s linear infinite;
+}
+@keyframes waveSlide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-55px);
+  }
+}
+.m3-week-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 74px;
+}
+.m3-week-bars .wb {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.m3-week-bars .bar {
+  width: 100%;
+  max-width: 30px;
+  border-radius: 8px 8px 4px 4px;
+  background: var(--color-blue-600);
+  transform-origin: bottom;
+  min-height: 5px;
+}
+.dark .m3-week-bars .bar {
+  background: var(--color-blue-400);
+}
+.m3-week-bars .bar.dim {
+  background: var(--color-zinc-300);
+}
+.dark .m3-week-bars .bar.dim {
+  background: var(--color-zinc-700);
+}
+.m3-week-bars .bar.today {
+  background: var(--color-gold-500);
+}
+.dark .m3-week-bars .bar.today {
+  background: var(--color-gold-400);
+}
+.m3-week-bars small {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--color-zinc-500);
+}
+@keyframes growBar {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.animate-grow-bar {
+  animation: growBar 0.9s var(--ease-spring) both;
+}
+
+/* Tab segmented konsep. */
+.m3-seg {
+  display: flex;
+  background: var(--color-zinc-200);
+  border-radius: 999px;
+  padding: 4px;
+  gap: 4px;
+}
+.dark .m3-seg {
+  background: var(--color-zinc-800);
+}
+.m3-seg button {
+  flex: 1;
+  min-height: 40px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-zinc-500);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: all 0.3s ease-out;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+.m3-seg button.selected {
+  background: var(--color-blue-100);
+  color: var(--color-blue-800);
+  box-shadow:
+    0 1px 2px rgb(20 40 60 / 0.08),
+    0 4px 16px rgb(20 40 60 / 0.07);
+}
+.dark .m3-seg button.selected {
+  background: rgb(59 130 246 / 0.2);
+  color: var(--color-blue-300);
+}
+
+/* FAB konsep: primary-container, 60px, lingkaran di HP. */
+.m3-fab {
+  position: fixed;
+  right: 18px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 45;
+  height: 60px;
+  width: 60px;
+  border-radius: 50%;
+  background: var(--color-blue-50);
+  color: var(--color-blue-800);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 40px rgb(15 30 45 / 0.22);
+  transition: transform 0.35s var(--ease-spring);
+  animation: fabIn 0.6s var(--ease-spring) 0.5s both;
+}
+.dark .m3-fab {
+  background: rgb(59 130 246 / 0.3);
+  color: var(--color-blue-200);
+}
+.m3-fab:active {
+  transform: scale(0.93);
+}
+@keyframes fabIn {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (min-width: 768px) {
+  .m3-fab {
+    display: none;
+  }
+}
+
+/* Baris aksi sheet tambah-cepat konsep. */
+.m3-action-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  text-align: left;
+  padding: 15px 12px;
+  border-radius: 20px;
+  transition: background-color 0.25s;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+.m3-action-row:hover {
+  background: var(--color-zinc-200);
+}
+.dark .m3-action-row:hover {
+  background: var(--color-zinc-800);
+}
+.m3-action-row .aic {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--color-blue-100);
+  color: var(--color-blue-800);
+}
+.dark .m3-action-row .aic {
+  background: rgb(59 130 246 / 0.2);
+  color: var(--color-blue-300);
+}
+.m3-action-row small {
+  display: block;
+  font-weight: 500;
+  color: var(--color-zinc-500);
+  font-size: 0.82rem;
+  margin-top: 2px;
+}
+
+/* App bar & navbar konsep (dipakai AppShell). */
+.m3-appbar {
+  background: rgb(249 251 253 / 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: box-shadow 0.3s ease-out;
+}
+.dark .m3-appbar {
+  background: rgb(15 19 24 / 0.88);
+}
+.m3-appbar.scrolled {
+  box-shadow:
+    0 1px 0 var(--color-zinc-300),
+    0 6px 20px rgb(20 40 60 / 0.06);
+}
+.dark .m3-appbar.scrolled {
+  box-shadow:
+    0 1px 0 var(--color-zinc-800),
+    0 6px 20px rgb(0 0 0 / 0.3);
+}
+.m3-navbar {
+  background: var(--color-zinc-200);
+  box-shadow: 0 -1px 0 var(--color-zinc-300);
+}
+.dark .m3-navbar {
+  background: var(--color-zinc-900);
+  box-shadow: 0 -1px 0 var(--color-zinc-800);
+}

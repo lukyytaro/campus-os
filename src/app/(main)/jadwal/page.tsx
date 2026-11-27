@@ -6,7 +6,6 @@ import { useApp } from "@/components/AppShell";
 import { CoursePicker } from "@/components/CoursePicker";
 import { Icon } from "@/components/icons";
 import {
-  Badge,
   Button,
   ConfirmDialog,
   EmptyState,
@@ -23,11 +22,11 @@ import { translateError } from "@/lib/errors";
 import {
   formatDate,
   formatDateLong,
-  formatTimeRange,
   toDateInputValue,
 } from "@/lib/format";
 import {
   DAY_NAMES,
+  DAY_NAMES_SHORT,
   SCHEDULE_TYPE_LABEL,
   type Course,
   type Schedule,
@@ -37,13 +36,6 @@ import { useMountLoad } from "@/lib/use-mount-load";
 
 type View = "week" | "calendar";
 type FormMode = "weekly" | "dated";
-
-const TYPE_TONE: Record<ScheduleType, "blue" | "red" | "violet"> = {
-  kuliah: "blue",
-  uts: "red",
-  uas: "red",
-  agenda: "violet",
-};
 
 interface FormState {
   title: string;
@@ -102,6 +94,11 @@ function JadwalPageInner() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [view, setView] = useState<View>("week");
+  // Hari terpilih pada day-chip konsep (gulir ke bagian hari itu).
+  const [selectedDay, setSelectedDay] = useState<number>(() => {
+    const d = new Date().getDay();
+    return d === 0 ? 7 : d;
+  });
   const [monthCursor, setMonthCursor] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -354,39 +351,50 @@ function JadwalPageInner() {
     const course = s.course_id ? coursesById.get(s.course_id) : undefined;
     const highlighted = s.id === highlightId;
     return (
-      <li
+      <div
         key={s.id}
         id={`jadwal-${s.id}`}
-        className={`flex scroll-mt-24 items-start gap-3 rounded-lg py-3 first:pt-0 last:pb-0 ${
-          highlighted ? "bg-blue-50 px-2 dark:bg-blue-500/10" : ""
+        className={`m3-class-row scroll-mt-24 ${
+          highlighted ? "bg-blue-50 dark:bg-blue-500/10" : ""
         }`}
       >
+        <span className="m3-class-time">
+          <b>{s.start_time.slice(0, 5).replace(":", ".")}</b>
+          <span>{s.end_time.slice(0, 5).replace(":", ".")}</span>
+        </span>
         <span
-          className="mt-1 h-9 w-1 shrink-0 rounded-full"
+          className="m3-class-rail"
           style={{ backgroundColor: course?.color ?? "#1E66B8" }}
           aria-hidden="true"
         />
-        <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-medium text-zinc-900 [text-wrap:pretty] dark:text-zinc-50">
-            {s.title}
-          </p>
-          <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-            {formatTimeRange(s.start_time, s.end_time)}
-            {s.room ? ` · ${s.room}` : ""}
-            {course ? ` · ${course.name}` : ""}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {s.type !== "kuliah" && (
-            <Badge tone={TYPE_TONE[s.type]}>
-              {SCHEDULE_TYPE_LABEL[s.type]}
-            </Badge>
-          )}
+        <span className="m3-class-info">
+          <b>{s.title}</b>
+          <span>
+            {[
+              s.room || null,
+              course ? `${course.sks} SKS` : null,
+            ]
+              .filter(Boolean)
+              .join(" • ") || "Tanpa mata kuliah"}
+          </span>
+        </span>
+        {s.type !== "kuliah" && (
+          <span
+            className={`m3-chip self-center${
+              s.type === "uts" || s.type === "uas"
+                ? " error"
+                : " tertiary"
+            }`}
+          >
+            {SCHEDULE_TYPE_LABEL[s.type]}
+          </span>
+        )}
+        <span className="flex shrink-0 items-center gap-1 self-center">
           <button
             type="button"
             onClick={() => openEdit(s)}
             aria-label={`Ubah ${s.title}`}
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="flex h-[42px] w-[42px] items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-200 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
           >
             <Icon name="pencil" className="h-4 w-4" />
           </button>
@@ -394,12 +402,12 @@ function JadwalPageInner() {
             type="button"
             onClick={() => setDeleting(s)}
             aria-label={`Hapus ${s.title}`}
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+            className="flex h-[42px] w-[42px] items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
           >
             <Icon name="trash" className="h-4 w-4" />
           </button>
-        </div>
-      </li>
+        </span>
+      </div>
     );
   }
 
@@ -423,7 +431,7 @@ function JadwalPageInner() {
   if (error) {
     return (
       <div className="space-y-6">
-        <h1 className="font-serif text-2xl font-semibold tracking-tight">Jadwal & Kalender</h1>
+        <h1 className="m3-page-title">Jadwal & Kalender</h1>
         <ErrorBanner message={error} onRetry={handleRetry} />
       </div>
     );
@@ -433,10 +441,8 @@ function JadwalPageInner() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl font-semibold tracking-tight text-zinc-900 [text-wrap:balance] md:text-3xl dark:text-zinc-50">
-            Jadwal & Kalender
-          </h1>
-          <p className="mt-1 text-[15px] text-zinc-500 dark:text-zinc-400">
+          <h1 className="m3-page-title">Jadwal & Kalender</h1>
+          <p className="m3-page-sub">
             Kuliah rutin mingguan, UTS, UAS, dan agenda kampus.
           </p>
         </div>
@@ -445,37 +451,61 @@ function JadwalPageInner() {
         </Button>
       </header>
 
-      {/* Tab tampilan */}
-      <div
-        role="tablist"
-        aria-label="Tampilan jadwal"
-        className="inline-flex rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800"
-      >
-        {(
-          [
-            { id: "week", label: "Minggu ini" },
-            { id: "calendar", label: "Kalender" },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={view === tab.id}
-            onClick={() => setView(tab.id)}
-            className={`h-10 rounded-lg px-4 text-sm font-medium transition-colors ${
-              view === tab.id
-                ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-900 dark:text-zinc-50"
-                : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Tab tampilan — segmented konsep. */}
+      <div className="inline-flex">
+        <div
+          role="tablist"
+          aria-label="Tampilan jadwal"
+          className="m3-seg"
+        >
+          {(
+            [
+              { id: "week", label: "Minggu ini" },
+              { id: "calendar", label: "Kalender" },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={view === tab.id}
+              onClick={() => setView(tab.id)}
+              className={view === tab.id ? "selected" : ""}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {view === "week" ? (
         <div className="space-y-4">
+          {/* Day-chip konsep: ketuk untuk melompat ke hari itu. */}
+          <div className="m3-day-row" role="group" aria-label="Pilih hari">
+            {DAY_NAMES.map((dayName, idx) => {
+              const dow = idx + 1;
+              const count = weeklyByDay.get(dow)?.length ?? 0;
+              return (
+                <button
+                  key={dow}
+                  type="button"
+                  onClick={() => {
+                    setSelectedDay(dow);
+                    document
+                      .getElementById(`hari-${dow}`)
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  aria-pressed={selectedDay === dow}
+                  className={`m3-day-chip ripple${
+                    selectedDay === dow ? " selected" : ""
+                  }`}
+                >
+                  <small>{DAY_NAMES_SHORT[idx]}</small>
+                  <b>{count} kls</b>
+                </button>
+              );
+            })}
+          </div>
           {DAY_NAMES.map((dayName, idx) => {
             const dow = idx + 1;
             const items = weeklyByDay.get(dow) ?? [];
@@ -484,18 +514,17 @@ function JadwalPageInner() {
             return (
               <section
                 key={dow}
+                id={`hari-${dow}`}
                 aria-label={dayName}
-                className={`rounded-2xl border p-5 ${
-                  isToday
-                    ? "border-blue-600/40 bg-blue-50/40 dark:border-blue-500/40 dark:bg-blue-500/5"
-                    : "border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
-                }`}
+                className="m3-sched-card scroll-mt-24"
               >
-                <div className="flex items-center gap-2">
-                  <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+                <div className="flex items-center gap-2 px-2.5 pt-2 pb-1">
+                  <h2 className="text-[17px] font-bold text-zinc-900 dark:text-zinc-50">
                     {dayName}
                   </h2>
-                  {isToday && <Badge tone="blue">Hari ini</Badge>}
+                  {isToday && (
+                    <span className="m3-chip primary">Hari ini</span>
+                  )}
                   <span className="ml-auto text-sm text-zinc-500 tabular-nums dark:text-zinc-400">
                     {items.length === 0
                       ? "Libur"
@@ -503,13 +532,11 @@ function JadwalPageInner() {
                   </span>
                 </div>
                 {items.length === 0 ? (
-                  <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
+                  <p className="px-2.5 py-3 text-sm text-zinc-500 dark:text-zinc-400">
                     Tidak ada kuliah pada hari {dayName}.
                   </p>
                 ) : (
-                  <ul className="mt-4 divide-y divide-zinc-100 dark:divide-zinc-800">
-                    {items.map(renderScheduleRow)}
-                  </ul>
+                  <div>{items.map(renderScheduleRow)}</div>
                 )}
               </section>
             );
@@ -521,26 +548,24 @@ function JadwalPageInner() {
             .sort(([a], [b]) => a.localeCompare(b)).length > 0 && (
             <section
               aria-label="Agenda bertanggal mendatang"
-              className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+              className="m3-sched-card"
             >
-              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+              <h2 className="px-2.5 pt-2 pb-1 text-[17px] font-bold text-zinc-900 dark:text-zinc-50">
                 UTS, UAS & agenda mendatang
               </h2>
-              <ul className="mt-4 space-y-4">
+              <div className="space-y-4">
                 {[...datedByDate.entries()]
                   .filter(([date]) => date >= todayStr)
                   .sort(([a], [b]) => a.localeCompare(b))
                   .map(([date, items]) => (
-                    <li key={date}>
-                      <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
+                    <div key={date}>
+                      <p className="px-2.5 text-sm font-semibold text-zinc-500 dark:text-zinc-400">
                         {formatDateLong(`${date}T12:00:00`)}
                       </p>
-                      <ul className="mt-2 divide-y divide-zinc-100 dark:divide-zinc-800">
-                        {items.map(renderScheduleRow)}
-                      </ul>
-                    </li>
+                      <div>{items.map(renderScheduleRow)}</div>
+                    </div>
                   ))}
-              </ul>
+              </div>
             </section>
           )}
         </div>
@@ -548,10 +573,10 @@ function JadwalPageInner() {
         <div className="space-y-4">
           {/* Navigasi bulan */}
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-zinc-900 tabular-nums dark:text-zinc-50">
+            <h2 className="text-lg font-bold text-zinc-900 tabular-nums dark:text-zinc-50">
               {MONTH_NAMES[monthCursor.getMonth()]} {monthCursor.getFullYear()}
             </h2>
-            <div className="flex gap-1">
+            <div className="flex items-center gap-1">
               <Button
                 variant="outline"
                 size="sm"
@@ -567,7 +592,7 @@ function JadwalPageInner() {
                 type="button"
                 onClick={() => shiftMonth(-1)}
                 aria-label="Bulan sebelumnya"
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-300 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                className="flex h-[42px] w-[42px] items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-200 dark:text-zinc-400 dark:hover:bg-zinc-800"
               >
                 <Icon name="chevronLeft" className="h-5 w-5" />
               </button>
@@ -575,7 +600,7 @@ function JadwalPageInner() {
                 type="button"
                 onClick={() => shiftMonth(1)}
                 aria-label="Bulan berikutnya"
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-300 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                className="flex h-[42px] w-[42px] items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-200 dark:text-zinc-400 dark:hover:bg-zinc-800"
               >
                 <Icon name="chevronRight" className="h-5 w-5" />
               </button>
@@ -583,7 +608,7 @@ function JadwalPageInner() {
           </div>
 
           {/* Grid kalender */}
-          <div className="rounded-2xl border border-zinc-200 bg-white p-3 sm:p-4 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="m3-sched-card p-3 sm:p-4">
             <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-zinc-500 dark:text-zinc-400">
               {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((d) => (
                 <div key={d} className="py-1.5">
@@ -605,12 +630,12 @@ function JadwalPageInner() {
                     onClick={() => setSelectedDate(dateStr)}
                     aria-label={`${formatDate(`${dateStr}T12:00:00`)} — ${items.length} jadwal`}
                     aria-pressed={isSelected}
-                    className={`flex min-h-12 flex-col items-center justify-start gap-1 rounded-lg px-1 py-1.5 text-sm transition-colors sm:min-h-16 ${
+                    className={`flex min-h-12 flex-col items-center justify-start gap-1 rounded-[14px] px-1 py-1.5 text-sm transition-colors sm:min-h-16 ${
                       isSelected
                         ? "bg-blue-600 text-white"
                         : isToday
                           ? "bg-blue-50 text-blue-700 ring-1 ring-blue-600/30 dark:bg-blue-500/10 dark:text-blue-300"
-                          : "text-zinc-900 hover:bg-zinc-100 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                          : "text-zinc-900 hover:bg-zinc-200 dark:text-zinc-100 dark:hover:bg-zinc-800"
                     }`}
                   >
                     <span className="font-medium tabular-nums">{dayNum}</span>
@@ -645,10 +670,10 @@ function JadwalPageInner() {
           {/* Detail hari terpilih */}
           <section
             aria-label={`Jadwal ${formatDateLong(`${selectedDate}T12:00:00`)}`}
-            className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+            className="m3-sched-card"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-zinc-900 [text-wrap:balance] dark:text-zinc-50">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 pt-2 pb-1">
+              <h2 className="text-[17px] font-bold text-zinc-900 [text-wrap:balance] dark:text-zinc-50">
                 {formatDateLong(`${selectedDate}T12:00:00`)}
               </h2>
               <Button
@@ -668,9 +693,7 @@ function JadwalPageInner() {
                 message="Tidak ada kuliah, ujian, atau agenda pada tanggal ini."
               />
             ) : (
-              <ul className="mt-4 divide-y divide-zinc-100 dark:divide-zinc-800">
-                {selectedItems.map(renderScheduleRow)}
-              </ul>
+              <div>{selectedItems.map(renderScheduleRow)}</div>
             )}
           </section>
         </div>
@@ -723,10 +746,10 @@ function JadwalPageInner() {
 
           {/* Pola: rutin mingguan vs tanggal tertentu */}
           <fieldset>
-            <legend className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            <legend className="mb-1.5 block text-[13px] font-bold tracking-wide text-zinc-500 dark:text-zinc-400">
               Pola jadwal
             </legend>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="m3-seg">
               {(
                 [
                   { id: "weekly", label: "Rutin setiap minggu" },
@@ -738,11 +761,7 @@ function JadwalPageInner() {
                   type="button"
                   onClick={() => setForm({ ...form, mode: opt.id })}
                   aria-pressed={form.mode === opt.id}
-                  className={`h-10 rounded-lg border px-3 text-sm font-medium transition-colors ${
-                    form.mode === opt.id
-                      ? "border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-500/10 dark:text-blue-300"
-                      : "border-zinc-300 text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                  }`}
+                  className={form.mode === opt.id ? "selected" : ""}
                 >
                   {opt.label}
                 </button>

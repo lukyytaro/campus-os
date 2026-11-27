@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import { useApp } from "@/components/AppShell";
 import { Icon } from "@/components/icons";
 import {
@@ -11,7 +11,6 @@ import {
   Field,
   Input,
   Modal,
-  Select,
   Skeleton,
   useToast,
 } from "@/components/ui";
@@ -227,9 +226,7 @@ export default function MataKuliahPage() {
   if (error) {
     return (
       <div className="space-y-6">
-        <h1 className="font-serif text-2xl font-semibold tracking-tight">
-          Mata Kuliah
-        </h1>
+        <h1 className="m3-page-title">Mata Kuliah</h1>
         <ErrorBanner message={error} onRetry={handleRetry} />
       </div>
     );
@@ -239,10 +236,8 @@ export default function MataKuliahPage() {
     <div className="space-y-6">
       <header className="animate-rise-in flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl font-semibold tracking-tight">
-            Mata Kuliah
-          </h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          <h1 className="m3-page-title">Mata Kuliah</h1>
+          <p className="m3-page-sub">
             {courses.length === 0
               ? "Belum ada mata kuliah tersimpan."
               : `${courses.length} mata kuliah · ${totalSks} SKS total`}
@@ -253,33 +248,67 @@ export default function MataKuliahPage() {
         </Button>
       </header>
 
-      {/* Filter semester */}
+      {/* Kartu ringkas konsep: total SKS + jumlah MK. */}
+      <section
+        aria-label="Ringkasan mata kuliah"
+        className="m3-progress-card animate-rise-in anim-delay-1"
+      >
+        <p className="plabel">
+          Semester {profile.active_semester} •{" "}
+          {profile.active_semester % 2 === 1 ? "Ganjil" : "Genap"}
+        </p>
+        <p className="pnum">
+          {totalSks}
+          <span>total SKS</span>
+        </p>
+        <p className="psub">
+          {semesterFilter === "semua"
+            ? `${courses.length} mata kuliah tersimpan`
+            : `${filtered.length} mata kuliah di semester ${semesterFilter}`}
+        </p>
+      </section>
+
+      {/* Filter-chip semester konsep. */}
       {courses.length > 0 && (
-        <div className="animate-rise-in anim-delay-1 flex flex-wrap items-center gap-2">
-          <label
-            htmlFor="semester-filter"
-            className="text-sm font-medium text-zinc-600 dark:text-zinc-300"
+        <div
+          className="animate-rise-in anim-delay-1 flex flex-wrap gap-2"
+          role="group"
+          aria-label="Filter semester"
+        >
+          <button
+            type="button"
+            onClick={() => setSemesterFilter("semua")}
+            aria-pressed={semesterFilter === "semua"}
+            className={`m3-filter-chip ripple${
+              semesterFilter === "semua" ? " selected" : ""
+            }`}
           >
-            Semester:
-          </label>
-          <Select
-            id="semester-filter"
-            value={semesterFilter}
-            onChange={(e) => setSemesterFilter(e.target.value)}
-            className="w-auto"
-          >
-            <option value="semua">Semua semester</option>
-            {semesters.map((s) => (
-              <option key={s} value={s}>
-                Semester {s}
-              </option>
-            ))}
-          </Select>
+            {semesterFilter === "semua" && (
+              <Icon name="check" className="h-3.5 w-3.5" strokeWidth={3} />
+            )}
+            Semua
+          </button>
+          {semesters.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setSemesterFilter(String(s))}
+              aria-pressed={semesterFilter === String(s)}
+              className={`m3-filter-chip ripple${
+                semesterFilter === String(s) ? " selected" : ""
+              }`}
+            >
+              {semesterFilter === String(s) && (
+                <Icon name="check" className="h-3.5 w-3.5" strokeWidth={3} />
+              )}
+              Semester {s}
+            </button>
+          ))}
         </div>
       )}
 
       {courses.length === 0 ? (
-        <div className="animate-rise-in anim-delay-1 rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="animate-rise-in anim-delay-1 m3-card">
           <EmptyState
             icon={<Icon name="book" className="h-6 w-6" />}
             title="Belum ada mata kuliah"
@@ -292,7 +321,7 @@ export default function MataKuliahPage() {
           />
         </div>
       ) : filtered.length === 0 ? (
-        <div className="animate-rise-in anim-delay-1 rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="animate-rise-in anim-delay-1 m3-card">
           <EmptyState
             icon={<Icon name="book" className="h-6 w-6" />}
             title="Tidak ada mata kuliah di semester ini"
@@ -307,11 +336,11 @@ export default function MataKuliahPage() {
             className="animate-rise-in min-w-0"
             style={{ animationDelay: `${(gi + 1) * 60}ms` }}
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="font-serif text-xl font-semibold text-zinc-900 dark:text-zinc-50">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
+              <h2 className="m3-section-title">
                 Semester {semester}
                 {semester === profile.active_semester && (
-                  <span className="ml-2 rounded-md bg-gold-100 px-2 py-0.5 align-middle text-[11px] font-bold tracking-wide text-gold-600 uppercase dark:bg-gold-500/15 dark:text-gold-400">
+                  <span className="m3-chip primary ml-2 align-middle">
                     Aktif
                   </span>
                 )}
@@ -321,24 +350,22 @@ export default function MataKuliahPage() {
                 {list.reduce((s, c) => s + c.sks, 0)} SKS
               </span>
             </div>
-            <ul className="mt-2.5 space-y-2.5">
+            <div className="m3-card mt-2" style={{ padding: 8 }}>
               {list.map((course) => (
-                <li
-                  key={course.id}
-                  className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
-                >
+                <div key={course.id} className="m3-grade-row">
                   <span
-                    aria-hidden="true"
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg font-bold text-white"
-                    style={{ backgroundColor: course.color }}
+                    className="m3-course-ic"
+                    style={
+                      {
+                        "--cc": course.color,
+                      } as CSSProperties
+                    }
                   >
-                    {course.name.charAt(0).toUpperCase()}
+                    <Icon name="book" className="h-5 w-5" />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-semibold text-zinc-900 dark:text-zinc-50">
-                      {course.name}
-                    </span>
-                    <span className="mt-0.5 block truncate text-[13px] text-zinc-500 dark:text-zinc-400">
+                  <span className="gt">
+                    <b>{course.name}</b>
+                    <span>
                       {[
                         course.code || null,
                         course.lecturer || null,
@@ -348,13 +375,18 @@ export default function MataKuliahPage() {
                         .join(" · ")}
                     </span>
                   </span>
+                  {semester === profile.active_semester && (
+                    <span className="m3-chip primary hidden sm:inline-flex">
+                      Aktif
+                    </span>
+                  )}
                   <span className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
                       onClick={() => openEdit(course)}
                       aria-label={`Ubah ${course.name}`}
                       title="Ubah"
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                      className="flex h-[42px] w-[42px] items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-200 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                     >
                       <Icon name="pencil" className="h-4 w-4" />
                     </button>
@@ -363,14 +395,14 @@ export default function MataKuliahPage() {
                       onClick={() => setDeleting(course)}
                       aria-label={`Hapus ${course.name}`}
                       title="Hapus"
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                      className="flex h-[42px] w-[42px] items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                     >
                       <Icon name="trash" className="h-4 w-4" />
                     </button>
                   </span>
-                </li>
+                </div>
               ))}
-            </ul>
+            </div>
           </section>
         ))
       )}

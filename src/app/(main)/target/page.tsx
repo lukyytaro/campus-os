@@ -4,7 +4,12 @@ import { Suspense, useMemo, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { useApp } from "@/components/AppShell";
 import { CoursePicker } from "@/components/CoursePicker";
-import { TaskDonutChart, WeeklyStudyBarChart } from "@/components/charts";
+import {
+  TaskDonutChart,
+  WaveBar,
+  WeekBars,
+  WeeklyStudyBarChart,
+} from "@/components/charts";
 import { Icon } from "@/components/icons";
 import {
   Button,
@@ -14,7 +19,6 @@ import {
   Field,
   Input,
   Modal,
-  ProgressBar,
   Skeleton,
   useToast,
 } from "@/components/ui";
@@ -112,6 +116,25 @@ function TargetPageInner() {
       .filter((log) => log.log_date >= mondayStr)
       .reduce((sum, log) => sum + log.minutes, 0);
   }, [studyLogs]);
+
+  // Jam belajar per hari minggu ini (Senin..Minggu) untuk WeekBars konsep.
+  const weekHours = useMemo(() => {
+    const monday = startOfWeek(new Date());
+    return Array.from({ length: 7 }, (_, i) => {
+      const day = new Date(monday);
+      day.setDate(day.getDate() + i);
+      const next = new Date(day);
+      next.setDate(next.getDate() + 1);
+      const startStr = toDateInputValue(day);
+      const endStr = toDateInputValue(next);
+      const minutes = studyLogs
+        .filter((log) => log.log_date >= startStr && log.log_date < endStr)
+        .reduce((sum, log) => sum + log.minutes, 0);
+      return Math.round((minutes / 60) * 10) / 10;
+    });
+  }, [studyLogs]);
+
+  const todayIdx = (new Date().getDay() + 6) % 7; // Senin = 0
 
   // Jam belajar 8 minggu terakhir (termasuk minggu ini).
   const weeklyData = useMemo(() => {
@@ -245,22 +268,24 @@ function TargetPageInner() {
   if (error) {
     return (
       <div className="space-y-6">
-        <h1 className="font-serif text-2xl font-semibold tracking-tight">Target & Statistik</h1>
+        <h1 className="m3-page-title">Target & Statistik</h1>
         <ErrorBanner message={error} onRetry={handleRetry} />
       </div>
     );
   }
 
   const targetMinutes = (activeGoal?.target_hours_per_week ?? 0) * 60;
+  const weekPct =
+    targetMinutes > 0
+      ? Math.min(100, Math.round((minutesThisWeek / targetMinutes) * 100))
+      : 0;
 
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl font-semibold tracking-tight text-zinc-900 [text-wrap:balance] md:text-3xl dark:text-zinc-50">
-            Target & Statistik
-          </h1>
-          <p className="mt-1 text-[15px] text-zinc-500 dark:text-zinc-400">
+          <h1 className="m3-page-title">Target & Statistik</h1>
+          <p className="m3-page-sub">
             Target jam belajar Semester {profile.active_semester} dan
             perkembanganmu.
           </p>
@@ -271,44 +296,39 @@ function TargetPageInner() {
       </header>
 
       {/* Target minggu ini */}
-      <section
-        aria-label="Target belajar minggu ini"
-        className="rounded-2xl border border-zinc-200 bg-white p-5 md:p-6 dark:border-zinc-800 dark:bg-zinc-900"
-      >
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-              Belajar minggu ini
-            </p>
-            <p className="mt-1 text-4xl font-bold tracking-tight text-zinc-900 tabular-nums dark:text-zinc-50">
-              {formatHours(minutesThisWeek)}
-              {activeGoal && (
-                <span className="ml-2 text-lg font-medium text-zinc-400">
-                  / {activeGoal.target_hours_per_week.toLocaleString("id-ID")}{" "}
-                  jam target
-                </span>
-              )}
-            </p>
-          </div>
+      <section aria-label="Target belajar minggu ini" className="m3-card">
+        <div className="m3-card-head">
+          <span className="m3-head-ic">
+            <Icon name="clock" className="h-5 w-5" />
+          </span>
+          <h2>Target minggu ini</h2>
         </div>
-        {activeGoal ? (
-          <div className="mt-4">
-            <ProgressBar value={minutesThisWeek} max={targetMinutes} />
-            <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-              {minutesThisWeek >= targetMinutes
-                ? "Target minggu ini tercapai. Pertahankan ritmenya."
-                : `Kurang ${formatHours(Math.max(0, targetMinutes - minutesThisWeek))} lagi untuk mencapai target minggu ini.`}
-            </p>
-          </div>
-        ) : (
-          <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
-            Belum ada target untuk semester ini. Atur di bawah ini.
-          </p>
-        )}
+        <p className="m3-target-big mt-3">
+          {formatHours(minutesThisWeek)}
+          {activeGoal && (
+            <span>
+              {" "}
+              / {activeGoal.target_hours_per_week.toLocaleString("id-ID")} jam
+            </span>
+          )}
+        </p>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          {activeGoal
+            ? minutesThisWeek >= targetMinutes
+              ? "Target minggu ini tercapai. Pertahankan ritmenya."
+              : `Kurang ${formatHours(Math.max(0, targetMinutes - minutesThisWeek))} lagi untuk mencapai target minggu ini.`
+            : "Belum ada target untuk semester ini. Atur di bawah ini."}
+        </p>
+        <div className="mt-4">
+          <WaveBar pct={weekPct} />
+        </div>
+        <div className="mt-4">
+          <WeekBars hours={weekHours} todayIdx={todayIdx} />
+        </div>
 
         <form
           onSubmit={handleSaveTarget}
-          className="mt-5 flex flex-wrap items-end gap-3 border-t border-zinc-100 pt-5 dark:border-zinc-800"
+          className="mt-5 flex flex-wrap items-end gap-3 border-t border-zinc-200 pt-5 dark:border-zinc-800"
           noValidate
         >
           <div className="w-44">
@@ -334,11 +354,8 @@ function TargetPageInner() {
       </section>
 
       {/* Jam belajar per minggu */}
-      <section
-        aria-label="Jam belajar per minggu"
-        className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
-      >
-        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+      <section aria-label="Jam belajar per minggu" className="m3-card">
+        <h2 className="text-[17px] font-bold text-zinc-900 dark:text-zinc-50">
           Jam belajar per minggu
         </h2>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
@@ -363,11 +380,8 @@ function TargetPageInner() {
       </section>
 
       {/* Progres tugas */}
-      <section
-        aria-label="Progres tugas"
-        className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
-      >
-        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+      <section aria-label="Progres tugas" className="m3-card">
+        <h2 className="text-[17px] font-bold text-zinc-900 dark:text-zinc-50">
           Progres tugas
         </h2>
         {tasks.length === 0 ? (
@@ -390,11 +404,8 @@ function TargetPageInner() {
       </section>
 
       {/* Riwayat catatan belajar */}
-      <section
-        aria-label="Riwayat catatan belajar"
-        className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
-      >
-        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+      <section aria-label="Riwayat catatan belajar" className="m3-card">
+        <h2 className="text-[17px] font-bold text-zinc-900 dark:text-zinc-50">
           Riwayat belajar
         </h2>
         {studyLogs.length === 0 ? (
@@ -429,7 +440,7 @@ function TargetPageInner() {
                     type="button"
                     onClick={() => setDeletingLog(log)}
                     aria-label={`Hapus catatan belajar ${formatDate(`${log.log_date}T12:00:00`)}`}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+                    className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-red-500/10 dark:hover:text-red-400"
                   >
                     <Icon name="trash" className="h-4 w-4" />
                   </button>
