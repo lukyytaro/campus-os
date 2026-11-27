@@ -40,17 +40,78 @@ function chartColors(dark: boolean) {
     // Warna aksen garis/batang: primary biru konsep di mode terang,
     // primary terang di mode gelap.
     accent: dark ? "#9fc9f9" : "#1e66b8",
+    // Tertiary (ungu) untuk kolom hari ini, dim untuk kolom nol —
+    // mengikuti week-bars konsep.
+    tertiary: dark ? "#cea7f1" : "#6f33a3",
+    dim: dark ? "#293038" : "#d9e1ea",
   };
 }
 
 const TOOLTIP_STYLE = (c: ReturnType<typeof chartColors>) => ({
   backgroundColor: c.tooltipBg,
   border: `1px solid ${c.tooltipBorder}`,
-  borderRadius: 10,
+  borderRadius: 16,
   fontSize: 13,
   color: c.tooltipText,
   boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
 });
+
+/* ------------------------------------------------------------------ */
+/* WaveBar & WeekBars — komponen target belajar persis konsep          */
+/* ------------------------------------------------------------------ */
+
+/** Bilah progres berombak konsep (tinggi 12px, gelombang primary). */
+export function WaveBar({ pct }: { pct: number }) {
+  return (
+    <div className="m3-wavebar">
+      <div
+        className="m3-wave-fill"
+        style={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
+      >
+        <svg viewBox="0 0 220 12" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M0 6 Q 13.75 0, 27.5 6 T 55 6 T 82.5 6 T 110 6 T 137.5 6 T 165 6 T 192.5 6 T 220 6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="5.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+const WEEK_LABELS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+
+/** Kolom jam belajar 7 hari konsep (tinggi 74px, hari ini tertiary). */
+export function WeekBars({
+  hours,
+  todayIdx,
+}: {
+  hours: number[];
+  todayIdx: number;
+}) {
+  const max = 2.5;
+  return (
+    <div className="m3-week-bars">
+      {hours.map((h, i) => {
+        const pct = Math.max((h / max) * 100, 6);
+        return (
+          <div key={i} className="wb">
+            <div
+              className={`bar animate-grow-bar${h === 0 ? " dim" : ""}${
+                i === todayIdx ? " today" : ""
+              }`}
+              style={{ height: `${pct}%`, animationDelay: `${200 + i * 70}ms` }}
+            />
+            <small>{WEEK_LABELS[i]}</small>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /* Perkembangan IP per semester (garis)                                */
@@ -141,7 +202,20 @@ export function WeeklyStudyBarChart({
               "Belajar",
             ]}
           />
-          <Bar dataKey="hours" fill={c.accent} radius={[6, 6, 0, 0]} maxBarSize={44} />
+          <Bar dataKey="hours" radius={[8, 8, 4, 4]} maxBarSize={30}>
+            {data.map((d, i) => (
+              <Cell
+                key={d.week}
+                fill={
+                  d.hours === 0
+                    ? c.dim
+                    : i === data.length - 1
+                      ? c.tertiary
+                      : c.accent
+                }
+              />
+            ))}
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
     </div>

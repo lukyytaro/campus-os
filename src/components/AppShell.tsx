@@ -67,9 +67,10 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/pengaturan", label: "Pengaturan", icon: "settings" },
 ];
 
-// Bottom nav mobile: 4 item utama + tombol "Lainnya" (sheet).
-const BOTTOM_NAV = NAV_ITEMS.slice(0, 4);
-const MORE_NAV = NAV_ITEMS.slice(4);
+// Bottom nav mobile: 6 item konsep (Beranda, Jadwal, Matkul, Tugas,
+// Nilai, Catatan) + tombol "Lainnya" (sheet).
+const BOTTOM_NAV = NAV_ITEMS.slice(0, 6);
+const MORE_NAV = NAV_ITEMS.slice(6);
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -157,7 +158,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [initError, setInitError] = useState("");
   const [initAttempt, setInitAttempt] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [quickOpen, setQuickOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  // App bar konsep menaungi (shadow) setelah scroll > 8px.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Terapkan tema tersimpan + dengarkan perubahan preferensi sistem.
   useEffect(() => {
@@ -386,8 +396,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <AppContext.Provider value={contextValue}>
       <div className="min-h-dvh bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-        {/* Sidebar desktop */}
-        <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-zinc-200 bg-white px-4 py-5 md:flex dark:border-zinc-800 dark:bg-zinc-900">
+        {/* Sidebar desktop — surface-low konsep, garis outline-variant. */}
+        <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-zinc-300 bg-zinc-100 px-4 py-5 md:flex dark:border-zinc-800 dark:bg-zinc-900">
           <div className="px-2">
             <Logo />
             <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
@@ -449,20 +459,25 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </aside>
 
-        {/* Header mobile — padding atas = inset status bar + 0,75rem.
+        {/* Header mobile — app bar konsep: blur 14px, tanpa border,
+            shadow saat scroll. Padding atas = inset status bar + 0,75rem.
             WebView Capacitor berjalan edge-to-edge (Android 15+), jadi
             konten di y=0 tertutup status bar; tanpa inset ini logo dan
             judul tertumpuk jam/baterai. Di browser desktop inset = 0
             sehingga tampilan tidak berubah. */}
-        <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50/95 px-4 pt-[calc(env(safe-area-inset-top,0px)_+_0.75rem)] pb-3 backdrop-blur md:hidden dark:border-zinc-800 dark:bg-zinc-950/95">
+        <header
+          className={`m3-appbar sticky top-0 z-40 flex items-center justify-between gap-3 px-4 pt-[calc(env(safe-area-inset-top,0px)_+_0.75rem)] pb-3 md:hidden ${
+            scrolled ? "scrolled" : ""
+          }`}
+        >
           <Logo />
           <div className="flex items-center gap-2">
             <Link
               href="/pengaturan"
               aria-label="Pengaturan"
-              className="flex items-center gap-2 rounded-full bg-zinc-100 py-1.5 pr-3.5 pl-1.5 transition-colors hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+              className="flex items-center gap-2 rounded-full bg-zinc-200 py-1 pr-3.5 pl-1 transition-colors hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold-100 text-xs font-bold text-gold-700 dark:bg-gold-600/25 dark:text-gold-300">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gold-100 text-xs font-bold text-gold-700 dark:bg-gold-600/25 dark:text-gold-300">
                 {initials}
               </span>
               <span className="max-w-24 truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50">
@@ -472,7 +487,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               href="/cari"
               aria-label="Pencarian"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+              className="flex h-[42px] w-[42px] items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-200 dark:text-zinc-400 dark:hover:bg-zinc-800"
             >
               <Icon name="search" className="h-5 w-5" />
             </Link>
@@ -480,23 +495,26 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         {/* Konten — di-remount setiap pathname berubah agar transisi
-            masuk halaman (fade + sedikit slide) terputar tiap navigasi. */}
-        <main className="w-full px-4 pt-6 pb-28 md:ml-60 md:w-[calc(100%-15rem)] md:px-8 md:pt-8 md:pb-12">
+            masuk halaman (fade + sedikit slide) terputar tiap navigasi.
+            Padding & lebar maks mengikuti konsep: 20px sisi, bawah 128px,
+            maks 1140px. */}
+        <main className="w-full px-5 pt-1.5 pb-32 md:ml-60 md:w-[calc(100%-15rem)] md:px-9 md:pt-2.5 md:pb-[72px]">
           <div
             key={pathname}
-            className="animate-page-enter mx-auto w-full max-w-3xl md:max-w-4xl"
+            className="animate-page-enter mx-auto w-full max-w-[1140px]"
           >
             {children}
           </div>
         </main>
 
-        {/* Bottom navigation mobile — gaya M3 navigation bar: indikator
-            pil di belakang ikon aktif, tanpa titik emas. */}
+        {/* Bottom navigation mobile — gaya M3 navigation bar konsep:
+            latar surface-container, pil aktif 52x32px secondary-container,
+            label aktif bold. */}
         <nav
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-zinc-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-zinc-800 dark:bg-zinc-950/95"
+          className="m3-navbar fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden"
           aria-label="Navigasi bawah"
         >
-          <div className="mx-auto grid max-w-md grid-cols-5">
+          <div className="mx-auto grid max-w-md grid-cols-7">
             {BOTTOM_NAV.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -504,14 +522,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`pressable ripple relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] font-semibold ${
+                  className={`pressable ripple relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] ${
                     active
-                      ? "text-blue-700 dark:text-blue-300"
-                      : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                      ? "font-bold text-blue-700 dark:text-blue-300"
+                      : "font-semibold text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                   }`}
                 >
                   <span
-                    className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200 ${
+                    className={`flex h-8 w-[52px] items-center justify-center rounded-full transition-colors duration-200 ${
                       active ? "bg-blue-100 dark:bg-blue-500/20" : ""
                     }`}
                   >
@@ -530,14 +548,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setMoreOpen(true)}
               aria-expanded={moreOpen}
-              className={`pressable relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] font-semibold ${
+              className={`pressable relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[11px] ${
                 MORE_NAV.some((item) => isActive(pathname, item.href))
-                  ? "text-blue-700 dark:text-blue-300"
-                  : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                  ? "font-bold text-blue-700 dark:text-blue-300"
+                  : "font-semibold text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
               }`}
             >
               <span
-                className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200 ${
+                className={`flex h-8 w-[52px] items-center justify-center rounded-full transition-colors duration-200 ${
                   MORE_NAV.some((item) => isActive(pathname, item.href))
                     ? "bg-blue-100 dark:bg-blue-500/20"
                     : ""
@@ -553,6 +571,77 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </nav>
+
+        {/* FAB konsep: primary-container, 60px, buka sheet tambah-cepat. */}
+        <button
+          type="button"
+          onClick={() => setQuickOpen(true)}
+          aria-label="Tambah baru"
+          className="m3-fab ripple"
+        >
+          <Icon name="plus" className="h-6 w-6" />
+        </button>
+
+        {/* Sheet "Tambah baru" ala konsep. */}
+        <Modal
+          open={quickOpen}
+          onClose={() => setQuickOpen(false)}
+          title="Tambah baru"
+        >
+          <p className="text-[15px] text-zinc-500 dark:text-zinc-400">
+            Pilih yang ingin kamu buat.
+          </p>
+          <div className="mt-4">
+            <button
+              type="button"
+              className="m3-action-row ripple"
+              onClick={() => {
+                setQuickOpen(false);
+                router.push("/tugas?baru=1");
+              }}
+            >
+              <span className="aic">
+                <Icon name="tasks" className="h-5 w-5" />
+              </span>
+              <span>
+                Tugas baru
+                <small>Tenggat dan mata kuliah bisa diatur</small>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="m3-action-row ripple"
+              onClick={() => {
+                setQuickOpen(false);
+                router.push("/catatan?baru=1");
+              }}
+            >
+              <span className="aic">
+                <Icon name="notes" className="h-5 w-5" />
+              </span>
+              <span>
+                Catatan baru
+                <small>Tulis ringkasan materi atau ide</small>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="m3-action-row ripple"
+              onClick={() => {
+                setQuickOpen(false);
+                router.push("/target?catat=1");
+              }}
+            >
+              <span className="aic">
+                <Icon name="clock" className="h-5 w-5" />
+              </span>
+              <span>
+                Sesi belajar
+                <small>Catat sesi belajar 1 jam untuk target mingguan</small>
+              </span>
+            </button>
+          </div>
+        </Modal>
 
         {/* Sheet "Lainnya" */}
         <Modal

@@ -28,19 +28,22 @@ type ButtonSize = "sm" | "md" | "lg";
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
     "bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-md shadow-blue-600/25",
+  // Konsep: .btn-tonal = secondary-container.
   secondary:
-    "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 active:bg-zinc-300 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 dark:active:bg-zinc-600",
+    "bg-blue-100 text-blue-800 hover:bg-blue-200 active:bg-blue-300/60 dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-500/25 dark:active:bg-blue-500/30",
   outline:
     "border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50 active:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800",
+  // Konsep: .btn-text = warna primary, tanpa latar.
   ghost:
-    "text-zinc-700 hover:bg-zinc-100 active:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:active:bg-zinc-700",
+    "text-blue-700 hover:bg-blue-50 active:bg-blue-100 dark:text-blue-300 dark:hover:bg-blue-500/10 dark:active:bg-blue-500/15",
   danger:
     "bg-red-600 text-white hover:bg-red-700 active:bg-red-800 shadow-md shadow-red-600/25",
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
   sm: "h-10 px-4 text-sm",
-  md: "h-11 px-5 text-sm",
+  // Konsep: .btn min-height 42px.
+  md: "h-[42px] px-5 text-sm",
   lg: "h-12 px-6 text-base",
 };
 
@@ -100,7 +103,7 @@ export function Field({
     <div className="space-y-1.5">
       <label
         htmlFor={htmlFor}
-        className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        className="ml-1 block text-[13px] font-bold tracking-[0.02em] text-zinc-500 dark:text-zinc-400"
       >
         {label}
         {required && <span className="ml-0.5 text-red-600">*</span>}
@@ -115,18 +118,21 @@ export function Field({
   );
 }
 
+/* Konsep: field Material — tinggi 54px, radius 16px/16px/6px/6px,
+   latar surface-container, tanpa border, garis bawah 2px
+   outline-variant; fokus: garis bawah primary 2.5px. */
 const CONTROL_CLASS =
-  "w-full rounded-2xl border border-zinc-300 bg-white px-4 text-[15px] text-zinc-900 placeholder:text-zinc-400 shadow-sm transition-[border-color,box-shadow,transform] duration-200 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-blue-400";
+  "w-full min-h-[54px] rounded-[16px_16px_6px_6px] border-0 bg-zinc-200 px-4 text-[15px] text-zinc-900 placeholder:text-zinc-400 shadow-[inset_0_-2px_0_#cbd3dc] transition-shadow duration-200 focus:shadow-[inset_0_-2.5px_0_#1e66b8] focus:outline-none dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:shadow-[inset_0_-2px_0_#2b3747] dark:focus:shadow-[inset_0_-2.5px_0_#7fb0e8]";
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   const { className = "", ...rest } = props;
-  return <input {...rest} className={`h-10 ${CONTROL_CLASS} ${className}`} />;
+  return <input {...rest} className={`py-3 ${CONTROL_CLASS} ${className}`} />;
 }
 
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
   const { className = "", children, ...rest } = props;
   return (
-    <select {...rest} className={`h-10 appearance-none pr-8 ${CONTROL_CLASS} ${className}`}>
+    <select {...rest} className={`appearance-none py-3 pr-8 ${CONTROL_CLASS} ${className}`}>
       {children}
     </select>
   );
@@ -137,7 +143,7 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
       {...rest}
-      className={`min-h-24 py-2.5 leading-relaxed ${CONTROL_CLASS} ${className}`}
+      className={`min-h-[110px] py-3 leading-relaxed ${CONTROL_CLASS} ${className}`}
     />
   );
 }
@@ -148,16 +154,17 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
 
 type BadgeTone = "blue" | "green" | "amber" | "red" | "zinc" | "violet";
 
+/* Konsep: .chip — tinggi 32px, radius 999px, semibold, warna container. */
 const BADGE_TONES: Record<BadgeTone, string> = {
-  blue: "bg-blue-50 text-blue-700 ring-blue-600/20 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-400/30",
+  blue: "bg-blue-50 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300",
   green:
-    "bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-400/30",
+    "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
   amber:
-    "bg-amber-50 text-amber-700 ring-amber-600/25 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-400/30",
-  red: "bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-400/30",
-  zinc: "bg-zinc-100 text-zinc-700 ring-zinc-600/15 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-400/20",
+    "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
+  red: "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300",
+  zinc: "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
   violet:
-    "bg-violet-50 text-violet-700 ring-violet-600/20 dark:bg-violet-500/10 dark:text-violet-300 dark:ring-violet-400/30",
+    "bg-gold-100 text-gold-700 dark:bg-gold-600/25 dark:text-gold-300",
 };
 
 export function Badge({
@@ -171,7 +178,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${BADGE_TONES[tone]} ${className}`}
+      className={`inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold ${BADGE_TONES[tone]} ${className}`}
     >
       {children}
     </span>
@@ -294,9 +301,11 @@ export function Modal({
   // (hanya menutupi area konten, tampak seperti blok abu-abu) dan kalah
   // dari header/bottom nav (z-40). Portal menjamin overlay selalu menutupi
   // seluruh viewport dan berada di atas segalanya.
+  // Gaya sheet konsep: radius 30px, latar surface-low, handle 34x4.5px,
+  // scrim 45%.
   return createPortal(
     <div
-      className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-6"
+      className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-6"
       onClick={onClose}
       role="presentation"
     >
@@ -318,24 +327,28 @@ export function Modal({
             }, 120);
           }
         }}
-        className={`animate-pop-in max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] bg-white shadow-2xl outline-none sm:rounded-[28px] dark:bg-zinc-900 ${
-          wide ? "sm:max-w-2xl" : "sm:max-w-lg"
+        className={`animate-pop-in max-h-[92dvh] w-full overflow-y-auto rounded-t-[30px] bg-zinc-100 shadow-2xl outline-none sm:rounded-[30px] dark:bg-zinc-900 ${
+          wide ? "sm:max-w-2xl" : "sm:max-w-[560px]"
         }`}
       >
-        <div className="sticky top-0 flex items-center justify-between gap-4 border-b border-zinc-200 bg-white px-5 py-4 dark:border-zinc-800 dark:bg-zinc-900">
-          <h2 className="font-serif text-lg font-bold text-zinc-900 [text-wrap:balance] dark:text-zinc-50">
+        <div
+          aria-hidden="true"
+          className="mx-auto mt-2.5 mb-1 h-[4.5px] w-[34px] rounded-full bg-zinc-300 dark:bg-zinc-700"
+        />
+        <div className="sticky top-0 flex items-center justify-between gap-4 border-b border-zinc-200 bg-zinc-100 px-[22px] py-4 dark:border-zinc-800 dark:bg-zinc-900">
+          <h2 className="text-lg font-bold text-zinc-900 [text-wrap:balance] dark:text-zinc-50">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog"
-            className="pressable flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="pressable flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-200 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
           >
             <Icon name="x" className="h-5 w-5" />
           </button>
         </div>
-        <div className="px-5 pt-5 pb-[calc(env(safe-area-inset-bottom,0px)_+_1.25rem)]">{children}</div>
+        <div className="px-[22px] pt-4 pb-[calc(env(safe-area-inset-bottom,0px)_+_1.5rem)]">{children}</div>
       </div>
     </div>,
     document.body,
@@ -408,10 +421,11 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
-      <div className="animate-rise-in animate-floaty flex h-14 w-14 items-center justify-center rounded-[20px] bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+      {/* Konsep: ikon empty-state 72px, radius 26px, surface-container. */}
+      <div className="animate-rise-in animate-floaty flex h-[72px] w-[72px] items-center justify-center rounded-[26px] bg-zinc-200 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
         {icon}
       </div>
-      <h3 className="mt-4 text-base font-semibold text-zinc-900 [text-wrap:balance] dark:text-zinc-50">
+      <h3 className="mt-4 text-[17px] font-semibold text-zinc-900 [text-wrap:balance] dark:text-zinc-50">
         {title}
       </h3>
       <p className="mt-1 max-w-sm text-sm leading-relaxed text-zinc-500 [text-wrap:pretty] dark:text-zinc-400">
@@ -477,14 +491,15 @@ export function ProgressBar({
         </div>
       )}
       <div
-        className="h-2.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
+        className="h-3 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
         role="progressbar"
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
       >
+        {/* Konsep: bar 12px, isi primary polos (tanpa gradasi). */}
         <div
-          className="progress-sheen h-full rounded-full bg-[linear-gradient(90deg,#1e66b8,#6f33a3)] transition-[width] duration-500 ease-out dark:bg-[linear-gradient(90deg,#9fc9f9,#cea7f1)]"
+          className="h-full rounded-full bg-blue-600 transition-[width] duration-700 ease-out dark:bg-blue-400"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -528,14 +543,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={push}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 sm:bottom-6">
+      {/* Snackbar konsep: bawah 104px (HP) / 30px (desktop), radius 16px. */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-[104px] z-[60] flex flex-col items-center gap-2 px-4 sm:bottom-[30px]">
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role="status"
-            className={`animate-toast-in pointer-events-auto flex max-w-full items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold shadow-xl ${
+            className={`animate-toast-in pointer-events-auto flex max-w-full items-center gap-2 rounded-2xl px-[18px] py-[13px] text-[15px] font-medium shadow-xl ${
               toast.tone === "success"
-                ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
                 : "bg-red-600 text-white"
             }`}
           >
